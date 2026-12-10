@@ -18,6 +18,8 @@ export const TITLE = `'Montserrat', sans-serif`;
 export const BODY = `'Inter', sans-serif`;
 export const W = 1080;
 export const H = 1920;
+/** true cuando está public/logo_sevenlab.png (el logo original de SevenLab) */
+export const LOGO = true;
 export const EV = TL.events as Record<string, number>;
 export const SC = TL.scenes as number[];
 

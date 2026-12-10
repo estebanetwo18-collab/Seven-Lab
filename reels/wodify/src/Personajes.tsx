@@ -1,4 +1,5 @@
 import React from 'react';
+import { staticFile } from 'remotion';
 import { C } from './kit';
 
 /* Personajes originales en ilustración plana 2D.
@@ -142,15 +143,8 @@ export function Person({ kind, x, y, s = 1, p, flip = false }: { kind: 'coach' |
           <path d="M108 520 Q180 540 256 520 L262 574 Q180 590 98 574 Z" fill={L.teeShade} opacity={0.7} />
           {isCoach ? (
             <g>
-              {/* logo SevenLab: cinta en S + "even / lab" */}
-              <g transform="translate(118 384)">
-                {[0, 11].map((dy) => (
-                  <path key={dy} d={`M42 ${2 + dy} C42 ${12 + dy} 8 ${8 + dy} 8 ${20 + dy} C8 ${32 + dy} 40 ${28 + dy} 40 ${40 + dy} C40 ${52 + dy} 6 ${48 + dy} 4 ${60 + dy}`}
-                    stroke={dy ? C.lime : '#9FD3C9'} strokeWidth={5.5} fill="none" strokeLinecap="round" />
-                ))}
-                <text x={48} y={38} fontFamily="Montserrat" fontWeight={800} fontSize={30} fill={C.lime} letterSpacing={-0.5}>even</text>
-                <text x={48} y={68} fontFamily="Montserrat" fontWeight={800} fontSize={30} fill={C.off} letterSpacing={-0.5}>lab</text>
-              </g>
+              {/* logo original de SevenLab, en blanco como en su camiseta */}
+              <image href={staticFile('logo_sevenlab_blanco.png')} x={116} y={390} width={128} height={78} />
             </g>
           ) : (
             <path d="M126 470 L234 470" stroke={C.lime} strokeWidth={8} strokeLinecap="round" opacity={0.9} />
@@ -183,8 +177,6 @@ export function Person({ kind, x, y, s = 1, p, flip = false }: { kind: 'coach' |
                 <path d="M100 200 Q100 116 180 112 Q260 116 260 200 Z" fill="#17191C" stroke={OL} strokeWidth={SW} strokeLinejoin="round" />
                 <path d="M130 140 Q180 120 230 140" stroke="#2C3036" strokeWidth={8} fill="none" strokeLinecap="round" />
                 <path d="M92 198 Q180 176 268 198 Q274 214 258 216 Q180 198 102 216 Q86 214 92 198 Z" fill="#202328" stroke={OL} strokeWidth={SW} strokeLinejoin="round" />
-                <circle cx={180} cy={160} r={17} fill={C.lime} stroke={OL} strokeWidth={4} />
-                <text x={180} y={168} textAnchor="middle" fontFamily="Montserrat" fontWeight={900} fontSize={22} fill={C.bg}>S</text>
               </g>
             ) : (
               <g>

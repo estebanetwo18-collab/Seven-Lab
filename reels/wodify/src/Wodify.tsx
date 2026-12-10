@@ -1,5 +1,5 @@
 import React from 'react';
-import { AbsoluteFill, Audio, staticFile } from 'remotion';
+import { AbsoluteFill, Audio, Img, staticFile } from 'remotion';
 import { Fondo } from './Fondo';
 import { Cierre, Escena1, Escena2, Escena3, Escena4, Escena5, Escena6, Escena7 } from './Escenas';
 import { BODY, C, H, TITLE, W, bounce, clamp, useFonts, useT } from './kit';
@@ -60,15 +60,17 @@ export const Portada: React.FC = () => {
           ¿QUÉ ES<br /><span style={{ color: C.lime }}>WODIFY</span><br />Y CÓMO<br />LO USÁS?
         </div>
       </div>
-      <Phone x={600} y={880} w={380} h={460} k={1} screen={C.bg}>
+      <Phone x={600} y={880} w={380} h={460} k={1}>
         <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <div style={{ width: 150, height: 150, borderRadius: 40, background: C.lime, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: TITLE, fontWeight: 900, fontSize: 96, color: C.bg }}>W</div>
+          <Img src={staticFile('logo_sevenlab.png')} style={{ width: 270 }} />
         </div>
       </Phone>
       <svg width={W} height={H} style={{ position: 'absolute' }}>
         <Person kind="coach" x={330} y={1325} s={0.78} p={{ la: [150, 30], ra: [32, 150], lh: 'open', grin: true, wink: true, brow: 1, look: [0.5, 0] }} />
       </svg>
-      <div style={{ position: 'absolute', left: 0, right: 0, top: 1420, textAlign: 'center', fontFamily: TITLE, fontWeight: 900, fontSize: 44, color: C.off, letterSpacing: 6 }}>SEVENLAB</div>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: 1400, textAlign: 'center' }}>
+        <Img src={staticFile('logo_sevenlab_blanco.png')} style={{ width: 300 }} />
+      </div>
     </AbsoluteFill>
   );
 };

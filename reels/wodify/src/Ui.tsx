@@ -1,8 +1,9 @@
 import React from 'react';
-import { BODY, C, TITLE, bounce, clamp } from './kit';
+import { Img, staticFile } from 'remotion';
+import { BODY, C, LOGO, TITLE, bounce, clamp } from './kit';
 
 /** Teléfono genérico (no imita ninguna interfaz real). Pantalla en HTML. */
-export function Phone({ x, y, w, h, k = 1, children, screen = C.off }: {
+export function Phone({ x, y, w, h, k = 1, children, screen = SCREEN }: {
   x: number; y: number; w: number; h: number; k?: number; children?: React.ReactNode; screen?: string;
 }) {
   const r = w * 0.12;
@@ -11,7 +12,7 @@ export function Phone({ x, y, w, h, k = 1, children, screen = C.off }: {
       <div style={{ position: 'absolute', inset: 0, borderRadius: r, background: '#0A1622', border: `6px solid ${'#071624'}`, boxShadow: '0 30px 60px rgba(0,0,0,.45), inset 0 0 0 3px #24435E' }} />
       <div style={{ position: 'absolute', left: 18, top: 18, right: 18, bottom: 18, borderRadius: r - 14, background: screen, overflow: 'hidden' }}>
         {/* barra de estado */}
-        <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 46, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 34px', fontFamily: BODY, fontWeight: 700, fontSize: 20, color: screen === C.off ? C.bg : C.off, opacity: 0.8 }}>
+        <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 46, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 34px', fontFamily: BODY, fontWeight: 700, fontSize: 20, color: screen === SCREEN ? C.bg : C.off, opacity: 0.8 }}>
           <span>9:41</span>
           <div style={{ width: 110, height: 28, borderRadius: 14, background: '#0A1622' }} />
           <span>●●●</span>
@@ -22,11 +23,26 @@ export function Phone({ x, y, w, h, k = 1, children, screen = C.off }: {
   );
 }
 
-export function AppHeader({ title }: { title: string }) {
+export const SCREEN = '#FBF8F3';
+/** colores de la app Wodify (para que el miembro la reconozca) */
+export const WD = { coral: '#F26A3F', cream: '#FBF8F3', beige: '#F1ECE6', ink: '#1D252C', grey: '#6B7178', blue: '#5B9BF0', line: '#E3DED7' };
+export const BEIGE = '#F1ECE6';
+/** Logo del box: usa public/logo_sevenlab.png cuando está (LOGO = true en kit) */
+export function BoxLogo({ h = 52, dark = true }: { h?: number; dark?: boolean }) {
+  if (LOGO) return <Img src={staticFile('logo_sevenlab.png')} style={{ height: h }} />;
+  return <div style={{ fontFamily: TITLE, fontWeight: 900, fontSize: h * 0.55, color: dark ? C.bg : C.off, letterSpacing: 1 }}>SEVENLAB</div>;
+}
+/** Barra superior estilo app del box: menú a la izquierda, logo al centro */
+export function AppHeader({ title }: { title?: string }) {
   return (
-    <div style={{ height: 96, background: C.bg, display: 'flex', alignItems: 'center', padding: '0 28px', gap: 14 }}>
-      <div style={{ width: 46, height: 46, borderRadius: 12, background: C.lime, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: TITLE, fontWeight: 900, fontSize: 28, color: C.bg }}>W</div>
-      <div style={{ fontFamily: TITLE, fontWeight: 800, fontSize: 30, color: C.off, letterSpacing: 0.5 }}>{title}</div>
+    <div>
+      <div style={{ height: 92, background: '#E9E6E1', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
+        <div style={{ position: 'absolute', left: 30, top: 32, width: 40 }}>
+          {[0, 1, 2].map((i) => <div key={i} style={{ height: 4, borderRadius: 2, background: '#3B4650', marginBottom: 7 }} />)}
+        </div>
+        <BoxLogo h={58} />
+      </div>
+      {title && <div style={{ fontFamily: BODY, fontWeight: 600, fontSize: 38, color: '#1D252C', padding: '24px 28px 0' }}>{title}</div>}
     </div>
   );
 }
@@ -36,8 +52,8 @@ export function Card({ t, at, children, style, hi = 0 }: { t: number; at: number
   const k = bounce(t, at, 0.45);
   return (
     <div style={{
-      background: C.card, borderRadius: 26, padding: '22px 24px', boxShadow: '0 10px 22px rgba(8,27,44,.16)',
-      border: `4px solid ${hi > 0 ? `rgba(198,237,8,${hi})` : 'transparent'}`,
+      background: BEIGE, borderRadius: 20, padding: '22px 24px',
+      border: `4px solid ${hi > 0 ? `rgba(242,106,63,${hi})` : 'transparent'}`,
       transform: `translateY(${(1 - k) * 40}px) scale(${0.85 + 0.15 * k})`, opacity: clamp(k * 2.5), ...style,
     }}>
       {children}
@@ -45,10 +61,10 @@ export function Card({ t, at, children, style, hi = 0 }: { t: number; at: number
   );
 }
 
-export function IconBadge({ children, size = 76, bg = C.lime }: { children: React.ReactNode; size?: number; bg?: string }) {
+export function IconBadge({ children, size = 76, bg = '#FFFFFF', fg = '#F26A3F' }: { children: React.ReactNode; size?: number; bg?: string; fg?: string }) {
   return (
     <div style={{ width: size, height: size, borderRadius: size * 0.3, background: bg, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
-      <svg width={size * 0.62} height={size * 0.62} viewBox="0 0 48 48" fill="none" stroke={C.bg} strokeWidth={4.5} strokeLinecap="round" strokeLinejoin="round">
+      <svg width={size * 0.62} height={size * 0.62} viewBox="0 0 48 48" fill="none" stroke={fg} strokeWidth={4.5} strokeLinecap="round" strokeLinejoin="round">
         {children}
       </svg>
     </div>

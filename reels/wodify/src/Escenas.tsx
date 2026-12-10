@@ -1,8 +1,8 @@
 import React from 'react';
-import { AbsoluteFill, staticFile } from 'remotion';
+import { AbsoluteFill, Img, staticFile } from 'remotion';
 import { BODY, C, EV, H, StepTitle, TITLE, Title, W, bounce, clamp, easeInOut, easeOut, kf, lerp, prog, sceneVis, talk } from './kit';
 import { Person, Pose, TapHand } from './Personajes';
-import { AppHeader, Card, Check, Chip, Confetti, ICON, IconBadge, Phone, Star } from './Ui';
+import { AppHeader, Card, Check, Chip, Confetti, ICON, IconBadge, Phone, Star, WD } from './Ui';
 
 const FLOOR_Y = 1325;
 const BEAT = 60 / 123; // la música va a 123 BPM
@@ -37,15 +37,13 @@ export function Escena1({ t }: { t: number }) {
   return (
     <Wrap t={t} a={0} b={5}>
       <Title t={t} at={0.05} segs={[[{ t: 'WODIFY EN' }], [{ t: '1 MINUTO', c: C.lime }]]} y={280} size={96} />
-      <Phone x={600} y={560} w={420} h={760} k={ph} screen={C.bg}>
-        <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 30 }}>
-          <div style={{ width: 150, height: 150, borderRadius: 40, background: C.lime, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: TITLE, fontWeight: 900, fontSize: 96, color: C.bg, transform: `scale(${bounce(t, 0.7, 0.5)})` }}>W</div>
-          <div style={{ fontFamily: TITLE, fontWeight: 900, fontSize: 44, color: C.off, letterSpacing: 2, opacity: clamp((t - 0.9) / 0.3) }}>WODIFY</div>
-          <svg width={170} height={170} viewBox="0 0 100 100" style={{ opacity: clamp((t - 1.1) / 0.3) }}>
-            <circle cx="50" cy="55" r="38" fill="none" stroke={C.petrol} strokeWidth={8} />
-            <circle cx="50" cy="55" r="38" fill="none" stroke={C.lime} strokeWidth={8} pathLength={60} strokeDasharray={`${sw} 60`} transform="rotate(-90 50 55)" />
-            <rect x="44" y="6" width="12" height="9" rx="3" fill={C.lime} />
-            <line x1="50" y1="55" x2={50 + 28 * Math.sin((sw / 60) * Math.PI * 2)} y2={55 - 28 * Math.cos((sw / 60) * Math.PI * 2)} stroke={C.off} strokeWidth={6} strokeLinecap="round" />
+      <Phone x={600} y={560} w={420} h={760} k={ph}>
+        <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 34 }}>
+          <Img src={staticFile('logo_sevenlab.png')} style={{ width: 300, transform: `scale(${bounce(t, 0.7, 0.5)})` }} />
+          <div style={{ fontFamily: BODY, fontWeight: 600, fontSize: 30, color: WD.grey, opacity: clamp((t - 1.0) / 0.3) }}>en Wodify</div>
+          <svg width={70} height={70} viewBox="0 0 50 50" style={{ opacity: clamp((t - 1.2) / 0.3), transform: `rotate(${t * 300}deg)` }}>
+            <circle cx="25" cy="25" r="19" fill="none" stroke={WD.line} strokeWidth={6} />
+            <path d="M25 6 A19 19 0 0 1 44 25" fill="none" stroke={WD.coral} strokeWidth={6} strokeLinecap="round" />
           </svg>
         </div>
       </Phone>
@@ -61,9 +59,9 @@ export function Escena1({ t }: { t: number }) {
 export function Escena2({ t }: { t: number }) {
   const ph = bounce(t, 5.15, 0.55);
   const items = [
-    { k: 'clases', name: 'CLASES', icon: ICON.cal, sub: 'Horarios y reservas' },
-    { k: 'resultados', name: 'RESULTADOS', icon: ICON.chart, sub: 'Tus tiempos y marcas' },
-    { k: 'membresia', name: 'MEMBRESÍA', icon: ICON.card, sub: 'Tu plan y pagos' },
+    { k: 'clases', name: 'Clases', icon: ICON.cal, sub: 'Horarios y reservas' },
+    { k: 'resultados', name: 'Resultados', icon: ICON.chart, sub: 'Tus tiempos y marcas' },
+    { k: 'membresia', name: 'Membresía', icon: ICON.card, sub: 'Tu plan y pagos' },
   ];
   const point = clamp((t - 7.4) / 0.3);
   const p: Pose = { ...coachIdle(t), ra: [lerp(12, 78, point), lerp(8, 30, point)], rh: 'fist', look: [1, -0.3], brow: 0.3 };
@@ -71,8 +69,8 @@ export function Escena2({ t }: { t: number }) {
     <Wrap t={t} a={5} b={14}>
       <Title t={t} at={5.05} segs={[[{ t: 'LA APP DE' }], [{ t: 'SEVENLAB', c: C.lime }]]} y={280} size={92} />
       <Phone x={410} y={520} w={600} h={800} k={ph}>
-        <AppHeader title="WODIFY" />
-        <div style={{ padding: '30px 26px', display: 'flex', flexDirection: 'column', gap: 24 }}>
+        <AppHeader title="Inicio" />
+        <div style={{ padding: '22px 26px', display: 'flex', flexDirection: 'column', gap: 20 }}>
           {items.map((it) => {
             const at = EV[it.k] - 0.12;
             const hi = clamp(1 - Math.abs(t - EV[it.k] - 0.4) / 0.8);
@@ -80,10 +78,11 @@ export function Escena2({ t }: { t: number }) {
               <Card key={it.k} t={t} at={at} hi={hi}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 22 }}>
                   <IconBadge>{it.icon}</IconBadge>
-                  <div>
-                    <div style={{ fontFamily: TITLE, fontWeight: 900, fontSize: 36, color: C.bg }}>{it.name}</div>
-                    <div style={{ fontFamily: BODY, fontWeight: 500, fontSize: 24, color: C.muted }}>{it.sub}</div>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontFamily: BODY, fontWeight: 600, fontSize: 36, color: WD.ink }}>{it.name}</div>
+                    <div style={{ fontFamily: BODY, fontWeight: 400, fontSize: 24, color: WD.grey }}>{it.sub}</div>
                   </div>
+                  <div style={{ fontFamily: BODY, fontWeight: 400, fontSize: 44, color: WD.grey }}>›</div>
                 </div>
               </Card>
             );
@@ -101,15 +100,20 @@ export function Escena2({ t }: { t: number }) {
 export function Escena3({ t }: { t: number }) {
   const ph = bounce(t, 14.15, 0.55);
   const PX = 380, PY = 470, PW = 640, PH = 880;
-  const days = [['LUN', 8], ['MAR', 9], ['MIÉ', 10], ['JUE', 11], ['VIE', 12], ['SÁB', 13]];
-  const hours = ['6:00 a. m.', '12:00 m. d.', '5:30 p. m.', '6:30 p. m.'];
+  const days = [['Dom', 7], ['Lun', 8], ['Mar', 9], ['Mié', 10], ['Jue', 11], ['Vie', 12], ['Sáb', 13]];
+  const hours = ['5:00 p. m.', '5:30 p. m.', '6:00 p. m.', '6:30 p. m.'];
   const dayOn = t >= EV.dia;
   const hourOn = t >= EV.hora;
   const done = t >= EV.listo;
-  // posiciones (en coordenadas del video) de los toques
-  const dayX = PX + 18 + 24 + 2 * 98 + 44, dayY = PY + 283;
-  const hourX = PX + PW - 150, hourY = PY + 404 + 3 * 70 + 30;
-  const btnX = PX + PW / 2, btnY = PY + PH - 98;
+  const SW_ = PW - 36, SH_ = PH - 36 - 46;
+  const DX = (i: number) => 22 + ((SW_ - 44) / 7) * (i + 0.5);
+  const CW = (SW_ - 48 - 20) / 2;
+  const HPOS = (i: number): [number, number] => [24 + CW / 2 + (i % 2) * (CW + 20), 405 + Math.floor(i / 2) * 90];
+  const BTN_Y = SH_ - 34 - 45;
+  const ox = PX + 18, oy = PY + 18 + 46; // origen de la pantalla en el video
+  const dayX = ox + DX(3), dayY = oy + 180 + 30 + 8 + 33;
+  const hourX = ox + HPOS(3)[0], hourY = oy + HPOS(3)[1];
+  const btnX = PX + PW / 2, btnY = oy + BTN_Y;
   const hx = kf(t, [[14.6, 1150], [EV.dia - 0.45, dayX], [EV.dia + 0.15, dayX], [EV.hora - 0.4, hourX], [EV.hora + 0.15, hourX], [EV.listo - 0.35, btnX], [EV.listo + 0.3, btnX], [EV.listo + 0.9, 1200]]);
   const hy = kf(t, [[14.6, 2100], [EV.dia - 0.45, dayY], [EV.dia + 0.15, dayY], [EV.hora - 0.4, hourY], [EV.hora + 0.15, hourY], [EV.listo - 0.35, btnY], [EV.listo + 0.3, btnY], [EV.listo + 0.9, 2200]]);
   const press = [EV.dia, EV.hora, EV.listo].reduce((m, e) => Math.max(m, 1 - Math.abs(t - e) / 0.12), 0);
@@ -122,42 +126,37 @@ export function Escena3({ t }: { t: number }) {
     <Wrap t={t} a={14} b={28}>
       <StepTitle t={t} at={14.05} n={1} text={['RESERVÁ', 'TU CLASE']} y={280} />
       <Phone x={PX} y={PY} w={PW} h={PH} k={ph}>
-        <AppHeader title="RESERVAR CLASE" />
-        <div style={{ padding: '30px 24px 0' }}>
-          <div style={{ fontFamily: BODY, fontWeight: 700, fontSize: 24, color: C.muted, marginBottom: 14 }}>1 · ESCOGÉ EL DÍA</div>
-          <div style={{ display: 'flex', gap: 10 }}>
-            {days.map(([d, n], i) => {
-              const on = i === 2 && dayOn;
-              return (
-                <div key={i} style={{ width: 88, height: 100, borderRadius: 20, background: on ? C.lime : '#FFFFFF', border: `3px solid ${on ? C.bg : '#DDE3E7'}`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', transform: `scale(${on ? 1 + 0.08 * clamp(1 - (t - EV.dia) / 0.3) : 1})` }}>
-                  <div style={{ fontFamily: BODY, fontWeight: 700, fontSize: 22, color: on ? C.bg : C.muted }}>{d}</div>
-                  <div style={{ fontFamily: TITLE, fontWeight: 900, fontSize: 40, color: C.bg }}>{n}</div>
-                </div>
-              );
-            })}
-          </div>
-          <div style={{ fontFamily: BODY, fontWeight: 700, fontSize: 24, color: C.muted, margin: '30px 0 12px', opacity: dayOn ? 1 : 0.35 }}>2 · ESCOGÉ LA HORA</div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {hours.map((h, i) => {
-              const k = bounce(t, EV.dia + 0.1 + i * 0.07, 0.35);
-              const on = i === 3 && hourOn;
-              return (
-                <div key={h} style={{ height: 60, borderRadius: 16, background: on ? C.lime : '#FFFFFF', border: `3px solid ${on ? C.bg : '#DDE3E7'}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 24px', opacity: clamp(k * 2), transform: `translateX(${(1 - k) * 60}px)` }}>
-                  <span style={{ fontFamily: TITLE, fontWeight: 800, fontSize: 30, color: C.bg }}>{h}</span>
-                  <span style={{ fontFamily: BODY, fontWeight: 600, fontSize: 22, color: on ? C.bg : C.muted }}>CrossFit</span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-        <div style={{ position: 'absolute', left: 24, right: 24, bottom: 34, height: 92, borderRadius: 46, background: hourOn ? C.bg : '#C9D2D8', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: TITLE, fontWeight: 900, fontSize: 36, color: hourOn ? C.lime : C.off, transform: `scale(${1 - 0.06 * clamp(1 - Math.abs(t - EV.listo) / 0.12)})` }}>RESERVAR</div>
+        <AppHeader title="Calendario de clases" />
+        {/* días */}
+        {days.map(([d, n], i) => {
+          const on = i === 3 && dayOn;
+          return (
+            <div key={i} style={{ position: 'absolute', left: DX(i) - 40, top: 180, width: 80, textAlign: 'center' }}>
+              <div style={{ fontFamily: BODY, fontWeight: 500, fontSize: 22, color: '#A7A29B' }}>{d}</div>
+              <div style={{ marginTop: 8, height: 66, borderRadius: 16, background: on ? WD.coral : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: BODY, fontWeight: 500, fontSize: 36, color: on ? '#fff' : WD.ink, transform: `scale(${on ? 1 + 0.1 * clamp(1 - (t - EV.dia) / 0.3) : 1})` }}>{n}</div>
+            </div>
+          );
+        })}
+        <div style={{ position: 'absolute', left: 28, top: 318, fontFamily: BODY, fontWeight: 600, fontSize: 34, color: WD.ink, opacity: dayOn ? 1 : 0.3 }}>Tarde</div>
+        {hours.map((h, i) => {
+          const k = bounce(t, EV.dia + 0.1 + i * 0.07, 0.35);
+          const on = i === 3 && hourOn;
+          const [cx, cy] = HPOS(i);
+          return (
+            <div key={h} style={{ position: 'absolute', left: cx - CW / 2, top: cy - 35, width: CW, height: 70, borderRadius: 16, border: `3px solid ${WD.coral}`, background: on ? WD.coral : '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: BODY, fontWeight: 500, fontSize: 32, color: on ? '#fff' : WD.ink, opacity: clamp(k * 2), transform: `scale(${0.8 + 0.2 * k})` }}>{h}</div>
+          );
+        })}
+        <div style={{ position: 'absolute', left: 24, right: 24, top: BTN_Y - 45, height: 90, borderRadius: 18, background: hourOn ? WD.coral : '#F3C3B2', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: BODY, fontWeight: 600, fontSize: 36, color: '#fff', transform: `scale(${1 - 0.06 * clamp(1 - Math.abs(t - EV.listo) / 0.12)})` }}>Reservar</div>
         {/* confirmación */}
         {done && (
-          <div style={{ position: 'absolute', inset: 0, background: `rgba(14,41,64,${0.92 * clamp((t - EV.listo) / 0.25)})`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 26 }}>
-            <Check p={t - EV.listo} size={230} />
-            <div style={{ fontFamily: TITLE, fontWeight: 900, fontSize: 56, color: C.off, transform: `scale(${bounce(t, EV.listo + 0.25, 0.4)})` }}>¡LISTO!</div>
-            <div style={{ fontFamily: BODY, fontWeight: 600, fontSize: 32, color: C.lime, opacity: clamp((t - EV.listo - 0.45) / 0.3) }}>Mié 10 · 6:30 p. m.</div>
-            <div style={{ marginTop: 10, transform: `scale(${bounce(t, EV.campo, 0.45)})`, background: C.lime, color: C.bg, fontFamily: TITLE, fontWeight: 900, fontSize: 30, padding: '14px 28px', borderRadius: 40 }}>CAMPO RESERVADO</div>
+          <div style={{ position: 'absolute', inset: 0, background: `rgba(251,248,243,${0.97 * clamp((t - EV.listo) / 0.25)})`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 24 }}>
+            <Check p={t - EV.listo} size={200} bg={WD.coral} fg="#fff" />
+            <div style={{ fontFamily: BODY, fontWeight: 700, fontSize: 50, color: WD.ink, transform: `scale(${bounce(t, EV.listo + 0.25, 0.4)})` }}>¡Reservado!</div>
+            <div style={{ background: WD.beige, borderRadius: 20, padding: '20px 30px', textAlign: 'center', opacity: clamp((t - EV.listo - 0.45) / 0.3) }}>
+              <div style={{ fontFamily: BODY, fontWeight: 600, fontSize: 34, color: WD.ink }}>CrossFit</div>
+              <div style={{ fontFamily: BODY, fontWeight: 400, fontSize: 28, color: WD.grey }}>Miércoles 10 @ 6:30 p. m.</div>
+            </div>
+            <div style={{ transform: `scale(${bounce(t, EV.campo, 0.45)})`, border: `3px solid ${WD.coral}`, color: WD.coral, fontFamily: BODY, fontWeight: 700, fontSize: 28, padding: '10px 24px', borderRadius: 40 }}>Campo confirmado</div>
           </div>
         )}
       </Phone>
@@ -193,25 +192,25 @@ export function Escena4({ t }: { t: number }) {
     <Wrap t={t} a={28} b={40}>
       <StepTitle t={t} at={28.05} n={2} text={['MIRÁ EL', 'ENTRENAMIENTO']} y={280} />
       <Phone x={250} y={500} w={580} h={820} k={ph}>
-        <AppHeader title="ENTRENO DEL DÍA" />
-        <div style={{ padding: '26px 24px', display: 'flex', flexDirection: 'column', gap: 18 }}>
-          <Card t={t} at={EV.entreno - 0.25}>
-            <div style={{ fontFamily: BODY, fontWeight: 700, fontSize: 24, color: C.muted }}>MIÉ 10 · 6:30 P. M.</div>
-            <div style={{ fontFamily: TITLE, fontWeight: 900, fontSize: 44, color: C.bg, marginTop: 4 }}>3 RONDAS</div>
-            <div style={{ fontFamily: BODY, fontWeight: 600, fontSize: 26, color: C.petrol }}>Por tiempo</div>
+        <AppHeader title="Entreno del día" />
+        <div style={{ padding: '18px 24px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <Card t={t} at={EV.entreno - 0.25} style={{ padding: '18px 22px' }}>
+            <div style={{ fontFamily: BODY, fontWeight: 600, fontSize: 32, color: WD.ink }}>CrossFit</div>
+            <div style={{ fontFamily: BODY, fontWeight: 400, fontSize: 26, color: WD.grey }}>Miércoles 10 @ 6:30 p. m.</div>
+            <div style={{ fontFamily: BODY, fontWeight: 700, fontSize: 30, color: WD.coral, marginTop: 8 }}>3 rondas · por tiempo</div>
           </Card>
           {moves.map((mv, i) => (
-            <Card key={i} t={t} at={EV.entreno + 0.2 + i * 0.35} style={{ padding: '16px 20px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-                <IconBadge size={68}>{mv.icon}</IconBadge>
-                <div style={{ fontFamily: TITLE, fontWeight: 900, fontSize: 38, color: C.bg, minWidth: 98 }}>{mv.n}</div>
-                <div style={{ fontFamily: BODY, fontWeight: 600, fontSize: 28, color: C.bg }}>{mv.m}</div>
+            <Card key={i} t={t} at={EV.entreno + 0.2 + i * 0.35} style={{ padding: '14px 20px', background: '#fff', border: `3px solid ${WD.line}` }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
+                <IconBadge size={62} bg={WD.beige}>{mv.icon}</IconBadge>
+                <div style={{ fontFamily: BODY, fontWeight: 700, fontSize: 34, color: WD.ink, minWidth: 92 }}>{mv.n}</div>
+                <div style={{ fontFamily: BODY, fontWeight: 500, fontSize: 28, color: WD.ink }}>{mv.m}</div>
               </div>
             </Card>
           ))}
-          <div style={{ alignSelf: 'center', marginTop: 6, transform: `scale(${capK})`, background: C.bg, color: C.lime, fontFamily: TITLE, fontWeight: 900, fontSize: 28, padding: '12px 26px', borderRadius: 40, display: 'flex', gap: 12, alignItems: 'center' }}>
-            <svg width={34} height={34} viewBox="0 0 48 48" fill="none" stroke={C.lime} strokeWidth={5} strokeLinecap="round">{ICON.clock}</svg>
-            LÍMITE 15:00
+          <div style={{ alignSelf: 'center', marginTop: 4, transform: `scale(${capK})`, border: `3px solid ${WD.coral}`, color: WD.coral, fontFamily: BODY, fontWeight: 700, fontSize: 28, padding: '10px 24px', borderRadius: 40, display: 'flex', gap: 10, alignItems: 'center' }}>
+            <svg width={32} height={32} viewBox="0 0 48 48" fill="none" stroke={WD.coral} strokeWidth={5} strokeLinecap="round">{ICON.clock}</svg>
+            Límite: 15 min
           </div>
         </div>
       </Phone>
@@ -231,7 +230,7 @@ export function Escena5({ t }: { t: number }) {
   const mm = String(Math.floor(secs / 60)).padStart(2, '0');
   const ss = String(secs % 60).padStart(2, '0');
   const locked = t >= T1;
-  const tabs = [['TIEMPO', EV.tiempo], ['RONDAS', EV.rondas], ['PESO', EV.peso]] as const;
+  const tabs = [['Tiempo', EV.tiempo], ['Rondas', EV.rondas], ['Peso', EV.peso]] as const;
   const active = t < EV.rondas ? 0 : t < EV.peso ? 1 : t < EV.peso + 0.7 ? 2 : 0;
   const rec = t >= EV.record;
   const jump = rec ? Math.max(0, Math.sin((t - EV.record) * 7)) * 36 * (t < EV.record + 2.8 ? 1 : 0) : 0;
@@ -242,25 +241,26 @@ export function Escena5({ t }: { t: number }) {
     <Wrap t={t} a={40} b={52}>
       <StepTitle t={t} at={40.05} n={3} text={['REGISTRÁ TU', 'RESULTADO']} y={280} />
       <Phone x={390} y={500} w={600} h={820} k={ph}>
-        <AppHeader title="MI RESULTADO" />
-        <div style={{ padding: '28px 26px', display: 'flex', flexDirection: 'column', gap: 22 }}>
-          <div style={{ display: 'flex', gap: 10, background: '#E3E9ED', borderRadius: 22, padding: 8 }}>
-            {tabs.map(([name], i) => (
-              <div key={name} style={{ flex: 1, height: 64, borderRadius: 16, background: active === i && t > EV.tiempo - 0.1 ? C.bg : 'transparent', color: active === i && t > EV.tiempo - 0.1 ? C.lime : C.muted, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: TITLE, fontWeight: 900, fontSize: 26 }}>{name}</div>
-            ))}
+        <AppHeader title="Registrar resultado" />
+        <div style={{ padding: '18px 26px', display: 'flex', flexDirection: 'column', gap: 18 }}>
+          <div style={{ display: 'flex', gap: 8, background: WD.beige, borderRadius: 18, padding: 7 }}>
+            {tabs.map(([name], i) => {
+              const on = active === i && t > EV.tiempo - 0.1;
+              return <div key={name} style={{ flex: 1, height: 60, borderRadius: 14, background: on ? WD.coral : 'transparent', color: on ? '#fff' : WD.grey, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: BODY, fontWeight: 600, fontSize: 28 }}>{name}</div>;
+            })}
           </div>
-          <Card t={t} at={40.4} style={{ textAlign: 'center', padding: '30px 20px' }}>
-            <div style={{ fontFamily: BODY, fontWeight: 700, fontSize: 26, color: C.muted }}>TIEMPO</div>
-            <div style={{ fontFamily: TITLE, fontWeight: 900, fontSize: 132, color: C.bg, letterSpacing: -2, lineHeight: 1.05, transform: `scale(${locked ? 1 + 0.08 * clamp(1 - (t - T1) / 0.3) : 1})`, fontVariantNumeric: 'tabular-nums' }}>{mm}:{ss}</div>
-            <div style={{ height: 14, borderRadius: 7, background: '#E3E9ED', marginTop: 10, overflow: 'hidden' }}>
-              <div style={{ width: `${clamp((t - T0) / (T1 - T0)) * 100}%`, height: '100%', background: C.lime }} />
+          <Card t={t} at={40.4} style={{ textAlign: 'center', padding: '24px 20px' }}>
+            <div style={{ fontFamily: BODY, fontWeight: 500, fontSize: 26, color: WD.grey }}>Tu tiempo</div>
+            <div style={{ fontFamily: BODY, fontWeight: 700, fontSize: 120, color: WD.ink, letterSpacing: -2, lineHeight: 1.08, transform: `scale(${locked ? 1 + 0.08 * clamp(1 - (t - T1) / 0.3) : 1})`, fontVariantNumeric: 'tabular-nums' }}>{mm}:{ss}</div>
+            <div style={{ height: 12, borderRadius: 6, background: '#E3DED7', marginTop: 8, overflow: 'hidden' }}>
+              <div style={{ width: `${clamp((t - T0) / (T1 - T0)) * 100}%`, height: '100%', background: WD.coral }} />
             </div>
           </Card>
-          <Card t={t} at={EV.rompio - 0.1} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div style={{ fontFamily: BODY, fontWeight: 600, fontSize: 28, color: C.muted }}>Tu marca anterior</div>
-            <div style={{ fontFamily: TITLE, fontWeight: 900, fontSize: 36, color: C.muted, textDecoration: rec ? 'line-through' : 'none', textDecorationColor: '#E0483E', textDecorationThickness: 5 }}>09:05</div>
+          <Card t={t} at={EV.rompio - 0.1} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#fff', border: `3px solid ${WD.line}` }}>
+            <div style={{ fontFamily: BODY, fontWeight: 500, fontSize: 28, color: WD.grey }}>Marca anterior</div>
+            <div style={{ fontFamily: BODY, fontWeight: 700, fontSize: 34, color: WD.grey, textDecoration: rec ? 'line-through' : 'none', textDecorationColor: WD.coral, textDecorationThickness: 5 }}>09:05</div>
           </Card>
-          <div style={{ alignSelf: 'center', transform: `scale(${bounce(t, EV.record + 0.15, 0.45)}) rotate(-4deg)`, background: C.lime, color: C.bg, fontFamily: TITLE, fontWeight: 900, fontSize: 46, padding: '14px 34px', borderRadius: 50, border: `5px solid ${C.bg}` }}>¡RÉCORD!</div>
+          <div style={{ alignSelf: 'center', transform: `scale(${bounce(t, EV.record + 0.15, 0.45)})`, background: WD.coral, color: '#fff', fontFamily: BODY, fontWeight: 700, fontSize: 38, padding: '14px 32px', borderRadius: 40, display: 'flex', alignItems: 'center', gap: 12 }}>★ ¡Récord personal!</div>
         </div>
       </Phone>
       {rec && (
@@ -279,7 +279,7 @@ export function Escena5({ t }: { t: number }) {
 // ---------------------------------------------------------------- 6 · 52–62 s
 export function Escena6({ t }: { t: number }) {
   const ph = bounce(t, 52.15, 0.55);
-  const nIn = easeOut(clamp((t - (EV.avisos - 0.35)) / 0.4));
+  const nIn = easeOut(clamp((t - (EV.avisos - 0.35)) / 0.4)) * (1 - easeInOut(clamp((t - (EV.avisos + 2.3)) / 0.4)));
   const W0 = EV.semanas - 0.2;
   const weeks = 8;
   const filled = clamp((t - W0) / 2.6) * weeks;
@@ -290,41 +290,53 @@ export function Escena6({ t }: { t: number }) {
     <Wrap t={t} a={52} b={62}>
       <StepTitle t={t} at={52.05} n={4} text={['AVISOS', 'Y RACHA']} y={280} />
       <Phone x={390} y={500} w={600} h={820} k={ph}>
-        <AppHeader title="INICIO" />
-        <div style={{ padding: '28px 26px', display: 'flex', flexDirection: 'column', gap: 22 }}>
-          <Card t={t} at={52.5}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-              <IconBadge size={64}>{ICON.flame}</IconBadge>
-              <div style={{ fontFamily: TITLE, fontWeight: 900, fontSize: 34, color: C.bg }}>RACHA SEMANAL</div>
+        <AppHeader />
+        <div style={{ padding: '24px 26px', display: 'flex', flexDirection: 'column', gap: 22 }}>
+          <div style={{ opacity: clamp((t - 52.4) / 0.3) }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div style={{ fontFamily: BODY, fontWeight: 600, fontSize: 36, color: WD.ink }}>¡Seguí así!</div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: BODY, fontWeight: 600, fontSize: 28, color: WD.ink }}>
+                <svg width={34} height={34} viewBox="0 0 48 48" fill="none" stroke={WD.blue} strokeWidth={4} strokeLinejoin="round">{ICON.flame}</svg>
+                {n} {n === 1 ? 'semana' : 'semanas'} de racha
+              </div>
             </div>
-            <div style={{ display: 'flex', gap: 8, marginTop: 22 }}>
+            <div style={{ display: 'flex', gap: 12, marginTop: 16 }}>
+              {['D', 'L', 'K', 'M', 'J', 'V', 'S'].map((d, i) => {
+                const on = [1, 2, 4].includes(i) || (i === 5 && t > W0 + 1.2);
+                return <div key={d} style={{ width: 54, height: 54, borderRadius: 27, background: on ? WD.blue : WD.beige, border: on ? 'none' : `3px dashed ${'#B9C3CC'}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: BODY, fontWeight: 600, fontSize: 22, color: on ? '#fff' : WD.grey }}>{d}</div>;
+              })}
+            </div>
+          </div>
+          <Card t={t} at={52.6}>
+            <div style={{ fontFamily: BODY, fontWeight: 600, fontSize: 32, color: WD.ink }}>Racha semanal</div>
+            <div style={{ display: 'flex', gap: 8, marginTop: 18 }}>
               {Array.from({ length: weeks }).map((_, i) => {
                 const on = i < n;
                 const k = on ? bounce(t, W0 + ((i + 1) / weeks) * 2.6 - 0.32, 0.3) : 0;
                 return (
-                  <div key={i} style={{ flex: 1, height: 70, borderRadius: 14, background: on ? C.lime : '#E3E9ED', display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${on ? 0.8 + 0.2 * k : 1})` }}>
-                    {on && <svg width={30} height={30} viewBox="0 0 48 48" fill="none" stroke={C.bg} strokeWidth={7} strokeLinecap="round" strokeLinejoin="round"><path d="M10 25l9 9 19-20" /></svg>}
+                  <div key={i} style={{ flex: 1, height: 64, borderRadius: 12, background: on ? WD.coral : '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${on ? 0.8 + 0.2 * k : 1})` }}>
+                    {on && <svg width={28} height={28} viewBox="0 0 48 48" fill="none" stroke="#fff" strokeWidth={7} strokeLinecap="round" strokeLinejoin="round"><path d="M10 25l9 9 19-20" /></svg>}
                   </div>
                 );
               })}
             </div>
-            <div style={{ height: 16, borderRadius: 8, background: '#E3E9ED', marginTop: 18, overflow: 'hidden' }}>
-              <div style={{ width: `${(filled / weeks) * 100}%`, height: '100%', background: C.petrol }} />
+            <div style={{ height: 14, borderRadius: 7, background: '#fff', marginTop: 16, overflow: 'hidden' }}>
+              <div style={{ width: `${(filled / weeks) * 100}%`, height: '100%', background: WD.coral }} />
             </div>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: 14, marginTop: 18 }}>
-              <div style={{ fontFamily: TITLE, fontWeight: 900, fontSize: 96, color: C.bg, lineHeight: 1 }}>{n}</div>
-              <div style={{ fontFamily: BODY, fontWeight: 700, fontSize: 30, color: C.bg, lineHeight: 1.15 }}>semanas<br />sin fallar</div>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 14, marginTop: 16 }}>
+              <div style={{ fontFamily: BODY, fontWeight: 700, fontSize: 88, color: WD.ink, lineHeight: 1 }}>{n}</div>
+              <div style={{ fontFamily: BODY, fontWeight: 500, fontSize: 30, color: WD.ink, lineHeight: 1.15 }}>semanas<br />sin fallar</div>
             </div>
           </Card>
         </div>
         {/* notificación del box */}
-        <div style={{ position: 'absolute', left: 16, right: 16, top: lerp(-200, 12, nIn), background: C.bg, borderRadius: 26, padding: '20px 22px', display: 'flex', gap: 18, alignItems: 'center', boxShadow: '0 14px 30px rgba(0,0,0,.35)', border: `3px solid ${C.lime}`, opacity: clamp(nIn * 2) }}>
-          <div style={{ transform: `rotate(${Math.sin((t - EV.avisos) * 18) * 14 * clamp(1 - (t - EV.avisos) / 1.2)}deg)` }}>
-            <IconBadge size={70}>{ICON.bell}</IconBadge>
+        <div style={{ position: 'absolute', left: 14, right: 14, top: lerp(-220, 10, nIn), background: 'rgba(255,255,255,.97)', borderRadius: 26, padding: '18px 20px', display: 'flex', gap: 18, alignItems: 'center', boxShadow: '0 14px 30px rgba(0,0,0,.28)', opacity: clamp(nIn * 2) }}>
+          <div style={{ width: 74, height: 74, borderRadius: 18, background: WD.cream, border: `2px solid ${WD.line}`, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `rotate(${Math.sin((t - EV.avisos) * 18) * 12 * clamp(1 - (t - EV.avisos) / 1.2)}deg)` }}>
+            <svg width={44} height={44} viewBox="0 0 48 48" fill="none" stroke={WD.coral} strokeWidth={4.5} strokeLinecap="round" strokeLinejoin="round">{ICON.bell}</svg>
           </div>
           <div>
-            <div style={{ fontFamily: TITLE, fontWeight: 900, fontSize: 28, color: C.lime }}>SEVENLAB · AHORA</div>
-            <div style={{ fontFamily: BODY, fontWeight: 600, fontSize: 28, color: C.off }}>Nuevo aviso del box</div>
+            <div style={{ fontFamily: BODY, fontWeight: 700, fontSize: 26, color: WD.ink }}>SevenLab · ahora</div>
+            <div style={{ fontFamily: BODY, fontWeight: 500, fontSize: 28, color: WD.ink }}>Nuevo aviso del box</div>
           </div>
         </div>
       </Phone>
@@ -372,13 +384,10 @@ export function Cierre({ t }: { t: number }) {
     <AbsoluteFill style={{ clipPath: `circle(${k * 130}% at 50% 62%)`, background: C.bg }}>
       <div style={{ position: 'absolute', inset: 0, background: C.petrol, opacity: 0.25, WebkitMaskImage: `url(${staticFile('patron_s.png')})`, WebkitMaskSize: `${W}px ${H}px` }} />
       <div style={{ position: 'absolute', left: 90, top: 520, width: 900, height: 900, background: C.lime, opacity: 0.22, WebkitMaskImage: `url(${staticFile('grano.png')})`, WebkitMaskSize: '100% 100%' }} />
-      <div style={{ position: 'absolute', left: 0, right: 0, top: 640, textAlign: 'center' }}>
-        <svg width={170} height={230} viewBox="0 0 50 72" style={{ transform: `scale(${bounce(t, a + 0.2, 0.5)})` }}>
-          {[0, 11].map((dy) => (
-            <path key={dy} d={`M42 ${2 + dy} C42 ${12 + dy} 8 ${8 + dy} 8 ${20 + dy} C8 ${32 + dy} 40 ${28 + dy} 40 ${40 + dy} C40 ${52 + dy} 6 ${48 + dy} 4 ${60 + dy}`} stroke={dy ? C.lime : C.petrol} strokeWidth={5} fill="none" strokeLinecap="round" />
-          ))}
-        </svg>
-        <div style={{ fontFamily: TITLE, fontWeight: 900, fontSize: 168, letterSpacing: -4, color: C.off, lineHeight: 1, marginTop: 10, transform: `scale(${bounce(t, a + 0.35, 0.5)})` }}>SEVENLAB</div>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: 560, textAlign: 'center' }}>
+        {/* logo original de SevenLab (versión en blanco sobre el fondo oscuro) */}
+        <Img src={staticFile('logo_sevenlab_blanco.png')} style={{ width: 760, transform: `scale(${bounce(t, a + 0.2, 0.55)})` }} />
+        <br />
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 16, marginTop: 56, background: C.lime, color: C.bg, fontFamily: TITLE, fontWeight: 900, fontSize: 46, padding: '24px 44px', borderRadius: 60, transform: `scale(${bounce(t, a + 0.7, 0.45) * (1 + 0.03 * Math.sin((t - a) * 6))})`, boxShadow: '0 10px 0 rgba(0,0,0,.25)' }}>
           <svg width={50} height={50} viewBox="0 0 48 48" fill="none" stroke={C.bg} strokeWidth={5} strokeLinejoin="round"><path d="M8 40l3-9a16 16 0 1 1 6 6z" /></svg>
           Escribinos por WhatsApp
