@@ -55,8 +55,8 @@ export const Portada: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: C.bg }}>
       <Fondo t={0} glow="lime" />
-      <div style={{ position: 'absolute', left: 60, right: 60, top: 300, textAlign: 'center' }}>
-        <div style={{ fontFamily: TITLE, fontWeight: 900, fontSize: 112, lineHeight: 1.0, color: C.off, letterSpacing: -2, textShadow: '0 8px 0 rgba(0,0,0,.3)' }}>
+      <div style={{ position: 'absolute', left: 60, right: 60, top: 250, textAlign: 'center' }}>
+        <div style={{ fontFamily: TITLE, fontWeight: 900, fontSize: 100, lineHeight: 1.0, color: C.off, letterSpacing: -2, textShadow: '0 8px 0 rgba(0,0,0,.3)' }}>
           ¿QUÉ ES<br /><span style={{ color: C.lime }}>WODIFY</span><br />Y CÓMO<br />LO USÁS?
         </div>
       </div>
@@ -66,7 +66,7 @@ export const Portada: React.FC = () => {
         </div>
       </Phone>
       <svg width={W} height={H} style={{ position: 'absolute' }}>
-        <Person kind="coach" x={330} y={1325} s={0.78} p={{ la: [150, 30], ra: [32, 150], lh: 'open', grin: true, wink: true, brow: 1, look: [0.5, 0] }} />
+        <Person kind="coach" x={330} y={1325} s={0.78} p={{ la: [105, 60], ra: [14, 8], lh: 'open', grin: true, wink: true, brow: 1, look: [0.5, 0] }} />
       </svg>
       <div style={{ position: 'absolute', left: 0, right: 0, top: 1400, textAlign: 'center' }}>
         <Img src={staticFile('logo_sevenlab_blanco.png')} style={{ width: 300 }} />

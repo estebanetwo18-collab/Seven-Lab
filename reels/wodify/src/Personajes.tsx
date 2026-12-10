@@ -144,7 +144,7 @@ export function Person({ kind, x, y, s = 1, p, flip = false }: { kind: 'coach' |
           {isCoach ? (
             <g>
               {/* logo original de SevenLab, en blanco como en su camiseta */}
-              <image href={staticFile('logo_sevenlab_blanco.png')} x={116} y={390} width={128} height={78} />
+              <image href={staticFile('logo_sevenlab_blanco.png')} x={126} y={396} width={108} height={66} />
             </g>
           ) : (
             <path d="M126 470 L234 470" stroke={C.lime} strokeWidth={8} strokeLinecap="round" opacity={0.9} />
