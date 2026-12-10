@@ -23,8 +23,7 @@ PIECES = [
     ("B2", "IMG_7611", 2.30, 7.98),   # un par de discos de todos los pesos, desde 55 libras hasta 5 libras
     ("C1", "IMG_7612", 5.065, 9.50),   # 55, 45, 35, 25, 15, 10 y
     ("C2", "IMG_7612", 10.04, 12.62), # 5 libras junto con sus prensas
-    ("D1", "IMG_7614", 0.98, 2.74),   # Tenemos los stand racks, un par,
-    ("D2", "IMG_7614", 3.58, 3.90),   # y
+    # (los stand racks ya se vendieron: se quitó "Tenemos los stand racks, un par, y")
     ("D3", "IMG_7614", 4.06, 7.84),   # una barra, ya sea de 35 o 45 libras
     ("E",  "IMG_7611", 22.58, 24.20), # y una banca plana
 ]
@@ -60,10 +59,10 @@ SHOTS = [
     (T("C1", 5.065),     T("C1", 5.065)+1.86, ("broll", "IMG_7611", 10.00), (0.62, 0.58, 1.45, 1.55)),  # grosor de la pila
     (T("C1", 5.065)+1.86, T("C1", 9.50),    ("sync", "C1"),               (0.50, 0.52, 1.06, 1.14)),
     (T("C2", 10.04),    T("C2", 12.62),    ("sync", "C2"),               (0.47, 0.58, 1.42, 1.52)),  # logo de cerca
-    (T("D1", 0.98),     T("D1", 2.74),     ("sync", "D1"),               (0.50, 0.50, 1.00, 1.06)),  # brazos en los dos racks
-    (T("D2", 3.58),     T("D3", 4.06)+1.73, ("broll", "IMG_7611", 14.00), (0.70, 0.62, 1.60, 1.70)), # rack + barra
-    (T("D3", 4.06)+1.73, T("D3", 7.84),    ("sync", "D3"),               (0.50, 0.50, 1.12, 1.20)),
-    (T("E", 22.58),     T("E", 22.58)+0.60, ("sync", "E"),               (0.50, 0.50, 1.06, 1.09)),
+    # barra y banca: encuadres cerrados para que no se vean los stand racks (vendidos)
+    (T("D3", 4.06),     T("D3", 5.95),     ("sync", "D3"),               (0.49, 0.50, 1.62, 1.68)),  # Mario con la barra
+    (T("D3", 5.95),     T("D3", 7.84),     ("sync", "D3"),               (0.50, 0.42, 1.62, 1.70)),  # punch-in barra + manos
+    (T("E", 22.58),     T("E", 22.58)+0.60, ("sync", "E"),               (0.47, 0.48, 1.62, 1.66)),
     (T("E", 22.58)+0.60, T("E", 24.20),    ("broll", "IMG_7613", 3.75),  (0.50, 0.68, 1.48, 1.56)),  # banca plana
 ]
 
@@ -71,7 +70,7 @@ SHOTS = [
 LABELS = [
     (T("B2", 2.30) + 0.05, T("B2", 7.98) - 0.05, "DISCOS SEVEN MOVE"),
     (T("C1", 5.065) + 0.05, T("C2", 12.62) - 0.05, "DE 55 A 5 LIBRAS"),
-    (T("D1", 0.98) + 0.05, T("E", 24.20) - 0.08, "STAND RACKS · BARRA · BANCA"),
+    (T("D3", 4.06) + 0.05, T("E", 24.20) - 0.08, "BARRA · BANCA PLANA"),
 ]
 KEYWORDS = {"DISCOS", "STAND", "RACKS", "BARRA", "BANCA", "PLANA", "COMBO", "PRENSAS", "ACCESORIOS"}
 
@@ -84,10 +83,9 @@ def load_audio16(clip):
 # tiempos corregidos a mano (medidos en la envolvente de audio) donde whisper se corre
 WORD_FIX = {("IMG_7611", 21.94): (22.69, 22.86),   # "y"   (de "y una banca plana")
             ("IMG_7611", 22.52): (22.98, 23.08),   # "una"
-            ("IMG_7612", 5.04): (4.98, 5.10),      # "de" (queda fuera del corte)
+            ("IMG_7612", 5.04): (4.95, 5.06),      # "de" (queda fuera del corte)
             ("IMG_7612", 9.24): (9.30, 9.48),      # "y"  (de "10 y 5")
-            ("IMG_7614", 2.70): (3.62, 3.88),      # "y"
-            ("IMG_7614", 3.66): (4.12, 4.30)}      # "una"
+                        ("IMG_7614", 3.66): (4.12, 4.30)}      # "una"
 
 def words():
     tr = json.load(open(f"{TMP}/transcripcion.json"))
@@ -393,7 +391,7 @@ def cover(path):
     for i, line in enumerate(["DISCOS", "SEVEN MOVE"]):
         d.text((W / 2, 1515 + i * 118), line, font=f1, fill=WHITE if i == 0 else TEAL, anchor="mm",
                stroke_width=4, stroke_fill=(10, 10, 12))
-    lab = label_sprite("STAND RACKS · BARRA · BANCA")
+    lab = label_sprite("DISCOS · BARRA · BANCA")
     pil.alpha_composite(Image.fromarray(lab), (int(W / 2 - lab.shape[1] / 2), 1385))
     pil.convert("RGB").save(path, quality=92)
 
