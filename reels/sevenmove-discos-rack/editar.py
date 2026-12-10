@@ -27,7 +27,9 @@ PIECES = [
     ("D3", "IMG_7614", 4.06, 7.84),   # una barra, ya sea de 35 o 45 libras
     ("E",  "IMG_7611", 22.58, 24.20), # y una banca plana
 ]
-END_CARD = 3.0
+END_CARD = 4.0
+# precios que dio Mario (USD)
+PRECIO_NORMAL, PRECIO_OFERTA, PRECIO_2027 = 1360, 1100, 1460
 MUSIC = f"{ROOT}/musica/mixkit-130.mp3"   # Mixkit Stock Music Free License
 MUSIC_START = 16.02                        # entra en el compás donde arranca el bajo
 MUSIC_UNDER_VOICE_DB = -20                 # música ~20 dB por debajo de la voz
@@ -60,9 +62,10 @@ SHOTS = [
     (T("C1", 5.065)+1.86, T("C1", 9.50),    ("sync", "C1"),               (0.50, 0.52, 1.06, 1.14)),
     (T("C2", 10.04),    T("C2", 12.62),    ("sync", "C2"),               (0.47, 0.58, 1.42, 1.52)),  # logo de cerca
     # barra y banca: encuadres cerrados para que no se vean los stand racks (vendidos)
-    (T("D3", 4.06),     T("D3", 5.95),     ("sync", "D3"),               (0.49, 0.50, 1.62, 1.68)),  # Mario con la barra
-    (T("D3", 5.95),     T("D3", 7.84),     ("sync", "D3"),               (0.50, 0.42, 1.62, 1.70)),  # punch-in barra + manos
-    (T("E", 22.58),     T("E", 22.58)+0.60, ("sync", "E"),               (0.47, 0.48, 1.62, 1.66)),
+    # (encuadres bajados para dejar arriba el espacio de la tarjeta de precio)
+    (T("D3", 4.06),     T("D3", 5.95),     ("sync", "D3"),               (0.49, 0.35, 1.62, 1.68)),  # Mario con la barra
+    (T("D3", 5.95),     T("D3", 7.84),     ("sync", "D3"),               (0.50, 0.36, 1.70, 1.78)),  # punch-in barra + manos
+    (T("E", 22.58),     T("E", 22.58)+0.60, ("sync", "E"),               (0.47, 0.30, 1.62, 1.66)),
     (T("E", 22.58)+0.60, T("E", 24.20),    ("broll", "IMG_7613", 3.75),  (0.50, 0.68, 1.48, 1.56)),  # banca plana
 ]
 
@@ -70,8 +73,12 @@ SHOTS = [
 LABELS = [
     (T("B2", 2.30) + 0.05, T("B2", 7.98) - 0.05, "DISCOS SEVEN MOVE"),
     (T("C1", 5.065) + 0.05, T("C2", 12.62) - 0.05, "DE 55 A 5 LIBRAS"),
-    (T("D3", 4.06) + 0.05, T("E", 24.20) - 0.08, "BARRA · BANCA PLANA"),
 ]
+# tarjeta de precio mientras Mario habla de la barra y la banca
+PRICE_IN = T("D3", 4.06) + 0.05
+PRICE_SAVE = PRICE_IN + 0.8      # aparece "AHORRÁS"
+PRICE_2027 = PRICE_IN + 2.2      # aparece "EN 2027…"
+PRICE_OUT = T("E", 24.20)
 KEYWORDS = {"DISCOS", "STAND", "RACKS", "BARRA", "BANCA", "PLANA", "COMBO", "PRENSAS", "ACCESORIOS"}
 
 # ---------------------------------------------------------------- palabras (subtítulos)
@@ -298,6 +305,49 @@ def draw_label(img, t):
         s[..., 3] = (s[..., 3] * k_out).astype(np.uint8)
         alpha_over(img, s, int(W / 2 - w / 2), 330)
 
+# ---- tarjeta de precio
+def money(n): return f"${n}"
+
+def strike_text(d, xy, txt, f, fill, line_fill, anchor="mm", lw=7):
+    d.text(xy, txt, font=f, fill=fill, anchor=anchor)
+    l, t_, r, b = d.textbbox(xy, txt, font=f, anchor=anchor)
+    y = (t_ + b) / 2 + 2
+    d.line((l - 8, y + 6, r + 8, y - 6), fill=line_fill, width=lw)
+
+def pill(d, cx, cy, txt, f, bg, fg, padx=44, h=None):
+    tw = f.getlength(txt); h = h or int(f.size * 1.55)
+    d.rounded_rectangle((cx - tw / 2 - padx, cy - h / 2, cx + tw / 2 + padx, cy + h / 2), h // 2, fill=bg)
+    d.text((cx, cy), txt, font=f, fill=fg, anchor="mm")
+
+def draw_price(img, t):
+    if not (PRICE_IN <= t < PRICE_OUT): return
+    k = ease(min(1, (t - PRICE_IN) / 0.3)); out = ease(min(1, max(0, (PRICE_OUT - t) / 0.15)))
+    ov = Image.new("RGBA", (W, 760), (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
+    al = lambda a=255: int(a * k * out)
+    # sombra suave para legibilidad sobre cualquier fondo
+    sh = Image.new("RGBA", ov.size, (0, 0, 0, 0)); sd = ImageDraw.Draw(sh)
+    sd.rounded_rectangle((150, 270, 930, 600), 60, fill=(0, 0, 0, al(110)))
+    sh = sh.filter(ImageFilter.GaussianBlur(40)); ov.alpha_composite(sh)
+    dy = 30 * (1 - k)
+    f1 = font(F800, 44); f2 = font(F900I, 176)
+    d.text((W / 2 - 110, 310 + dy), "PRECIO NORMAL", font=f1, fill=(255, 255, 255, al()), anchor="mm",
+           stroke_width=3, stroke_fill=(10, 10, 12, al()))
+    strike_text(d, (W / 2 + 205, 310 + dy), money(PRECIO_NORMAL), font(F900, 52), (255, 255, 255, al()), (230, 40, 60, al()))
+    d.text((W / 2, 440 + dy), money(PRECIO_OFERTA), font=f2, fill=(255, 255, 255, al()), anchor="mm",
+           stroke_width=7, stroke_fill=(10, 10, 12, al()))
+    if t >= PRICE_SAVE:
+        k2 = ease(min(1, (t - PRICE_SAVE) / 0.18)); a2 = int(255 * k2 * out)
+        sc = 0.8 + 0.2 * k2
+        pill(d, W / 2, 575, f"AHORRÁS {money(PRECIO_NORMAL - PRECIO_OFERTA)}", font(F900, int(54 * sc)), TEAL + (a2,), WHITE + (a2,))
+    img_rgba = None
+    arr = np.array(ov)
+    alpha_over(img, arr, 0, 0)
+    if t >= PRICE_2027:
+        sp = _label_cache.setdefault("2027", label_sprite(f"EN 2027 SUBE A {money(PRECIO_2027)} · ¡APROVECHÁ!"))
+        h, w = sp.shape[:2]; kk = ease(min(1, (t - PRICE_2027) / 0.28))
+        s2 = sp.copy(); s2[:, int(w * kk):, 3] = 0; s2[..., 3] = (s2[..., 3] * out).astype(np.uint8)
+        alpha_over(img, s2, int(W / 2 - w / 2), 650)
+
 # ---- pantalla final
 def end_card(k):
     xs = np.linspace(0, 1, W)[None, :, None]
@@ -308,11 +358,11 @@ def end_card(k):
     bg = np.where(band[..., None], bg * 0.9 + 255 * 0.1, bg)
     img = Image.fromarray(bg.astype(np.uint8), "RGB").convert("RGBA")
     logo = Image.open(LOGO_W).convert("RGBA").crop((486, 793, 1514, 1207))
-    lw = 820; lh = int(logo.height * lw / logo.width)
+    lw = 640; lh = int(logo.height * lw / logo.width)
     a = ease(min(1, k / 0.45)); sc = 0.94 + 0.06 * a
     lg = logo.resize((int(lw * sc), int(lh * sc)), Image.LANCZOS)
     la = np.array(lg); la[..., 3] = (la[..., 3] * a).astype(np.uint8); lg = Image.fromarray(la)
-    img.alpha_composite(lg, (int(W / 2 - lg.width / 2), int(H / 2 - 320 - lg.height / 2)))
+    img.alpha_composite(lg, (int(W / 2 - lg.width / 2), int(H / 2 - 420 - lg.height / 2)))
     d = ImageDraw.Draw(img)
     b = ease(min(1, max(0, (k - 0.2) / 0.4)))
     # CTA centrado en el cuadro (pauta): placa blanca con texto morado y un pulso suave
@@ -323,8 +373,15 @@ def end_card(k):
     pill = Image.new("RGBA", img.size, (0, 0, 0, 0)); pd = ImageDraw.Draw(pill)
     pd.rounded_rectangle((W / 2 - pw / 2, cy - ph / 2, W / 2 + pw / 2, cy + ph / 2), int(ph / 2), fill=(255, 255, 255, int(255 * b)))
     pd.text((W / 2, cy), txt, font=f1, fill=PURPLE + (int(255 * b),), anchor="mm")
-    f2 = font(F800, 54)
-    pd.text((W / 2, H / 2 + 150 + 20 * (1 - b)), "@sevenmove", font=f2, fill=(255, 255, 255, int(255 * b)), anchor="mm")
+    A = (255, 255, 255, int(255 * b)); yb = 20 * (1 - b)
+    # precio sobre el CTA
+    pd.text((W / 2 - 100, H / 2 - 250 + yb), "PRECIO NORMAL", font=font(F800, 40), fill=A, anchor="mm")
+    strike_text(pd, (W / 2 + 190, H / 2 - 250 + yb), money(PRECIO_NORMAL), font(F900, 48), A, (230, 40, 60, int(255 * b)), lw=6)
+    pd.text((W / 2, H / 2 - 148 + yb), money(PRECIO_OFERTA), font=font(F900I, 150), fill=A, anchor="mm")
+    # debajo del CTA: ahorro + aviso 2027
+    pd.text((W / 2, H / 2 + 128 + yb), f"AHORRÁS {money(PRECIO_NORMAL - PRECIO_OFERTA)}", font=font(F900, 56), fill=A, anchor="mm")
+    pd.text((W / 2, H / 2 + 196 + yb), f"EN 2027 SUBE A {money(PRECIO_2027)} · ¡APROVECHÁ!", font=font(F800, 38), fill=A, anchor="mm")
+    pd.text((W / 2, H / 2 + 280 + yb), "@sevenmove", font=font(F800, 46), fill=A, anchor="mm")
     img.alpha_composite(pill)
     return cv2.cvtColor(np.array(img.convert("RGB")), cv2.COLOR_RGB2BGR)
 
@@ -359,7 +416,7 @@ def render(path, overlays, CH):
             img = grade(frame_zoom(raw, cx, cy, z0 + (z1 - z0) * k))
             last_video = img
             if overlays:
-                draw_label(img, t); draw_subs(img, t, CH)
+                draw_label(img, t); draw_price(img, t); draw_subs(img, t, CH)
         else:
             k = (fi - VOICE_FRAMES) / FPS
             img = end_card(k)
