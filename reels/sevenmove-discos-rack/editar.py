@@ -54,13 +54,15 @@ def out_t(pid, src_t):  # tiempo de salida de un instante del original dentro de
 def T(pid, src): return out_t(pid, src)
 SHOTS = [
     # 0–5 s: tarjeta de precio arriba -> planos de producto sin la cara de Mario
-    (0.0,               1.60,              ("broll", "IMG_7611", 9.00),  (0.66, 0.56, 1.50, 1.60)),  # pila de discos
-    (1.60,              T("A", 3.30),      ("broll", "IMG_7612", 5.50),  (0.72, 0.62, 1.55, 1.62)),  # discos y logo
+    # tomas en movimiento (IMG_7596/7593/7595): encuadre dentro del disco, sin el stand rack vendido
+    (0.0,               1.90,              ("broll", "IMG_7596", 0.00),  (0.50, 0.49, 2.40, 1.90)),  # push-in al logo
+    (1.90,              T("A", 3.30),      ("broll", "IMG_7593", 0.30),  (0.42, 0.52, 1.35, 1.42)),  # orbita a la pila
     (T("B1", 0.84),     T("B1", 1.84),     ("sync", "B1"),               (0.72, 0.62, 1.55, 1.60)),  # mano + disco
     (T("B2", 2.30),     T("B2", 3.63),     ("sync", "B2"),               (0.68, 0.64, 1.50, 1.56)),  # mano en el centro azul
     (T("B2", 3.63),     T("B2", 4.84),     ("sync", "B2"),               (0.55, 0.50, 1.10, 1.16)),  # entra Mario de frente
     (T("B2", 4.84),     T("B2", 7.98),     ("sync", "B2"),               (0.68, 0.58, 1.55, 1.66)),  # señala el logo
-    (T("C1", 5.065),     T("C1", 5.065)+1.86, ("broll", "IMG_7611", 10.00), (0.62, 0.58, 1.45, 1.55)),  # grosor de la pila
+    (T("C1", 5.065),     T("C1", 5.065)+1.10, ("broll", "IMG_7595", 0.00), (0.40, 0.45, 2.00, 1.92)),  # slide por el costado
+    (T("C1", 5.065)+1.10, T("C1", 5.065)+1.86, ("broll", "IMG_7593", 1.20), (0.45, 0.52, 1.30, 1.36)),  # grosor de la pila
     (T("C1", 5.065)+1.86, T("C1", 9.50),    ("sync", "C1"),               (0.50, 0.52, 1.06, 1.14)),
     (T("C2", 10.04),    T("C2", 12.62),    ("sync", "C2"),               (0.47, 0.58, 1.42, 1.52)),  # logo de cerca
     # barra y banca: encuadres cerrados para que no se vean los stand racks (vendidos)

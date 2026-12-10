@@ -58,3 +58,11 @@ Precios dados por Mario (USD): normal $1360, oferta $1100, 2027 $1460. Ahorro mo
 - **Voz:** filtro pasa-altos a 85 Hz, reducción de ruido leve (afftdn, 10 dB), EQ (−2,5 dB a 250 Hz contra el eco, +2 dB a 3,5 kHz para dar presencia), compresión 2,5:1 y loudnorm.
 - **Música:** Mixkit #130, 123 BPM, con licencia gratuita de Mixkit para uso comercial. Mientras Mario habla va unos 20 dB por debajo de la voz; en la placa final sube 9 dB y cierra con un fade de 1 s.
 - **Mezcla final:** −14,6 LUFS integrados, pico de −3,4 dBFS, sin clipping.
+
+## Versión 5: más tomas en movimiento
+
+- **Apertura (0–1.9 s):** push-in al logo del disco (IMG_7596) en lugar del plano fijo de la pila.
+- **1.9–2.7 s:** órbita de cámara sobre la pila (IMG_7593) en lugar del plano fijo.
+- **Durante "55, 45, 35…":** slide por el costado de la pila (IMG_7595) y luego la órbita lateral (IMG_7593), en lugar del plano fijo.
+- **Sin cambios:** la voz, el precio de los primeros 5 s, los subtítulos, la música y el cierre.
+- **Ningún plano nuevo muestra el stand rack.**

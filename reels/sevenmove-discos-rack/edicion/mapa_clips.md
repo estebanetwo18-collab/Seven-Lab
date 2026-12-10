@@ -21,3 +21,13 @@ Todos los clips son verticales: 1080×1920 al rotarlos, 30 fps y audio a 48 kHz.
 | IMG_7614 | 2.7 | 7.8 | "y una barra, ya sea de 35 o 45 libras." | Mario de frente, con la barra en el rack | Pausa de 0,9 s después de "un par". Toma más clara que IMG_7611 |
 
 **Lo que Mario no menciona** y por eso no aparece en el video: material, durabilidad, la palabra "bumper", la numeración de alturas del rack, precio, garantía y disponibilidad.
+
+## Clips nuevos (tomas en movimiento, usados como B-roll sin audio)
+
+| Clip | Duración | Contenido | Uso en el Reel | Encuadre |
+|---|---|---|---|---|
+| IMG_7593 | 3.67 s | Órbita del frente del disco hacia el costado de la pila | 1.9–2.7 s (src 0.3) y 10.4–11.2 s (src 1.2) | zoom 1.3–1.4 hacia la izquierda |
+| IMG_7595 | 6.77 s | Slide por el costado de la pila de discos | 9.3–10.4 s (src 0.0–1.1) | zoom 2.0, solo el disco: el stand rack queda fuera |
+| IMG_7596 | 2.0 s | Push-in al logo del disco | 0–1.9 s, hook de apertura | zoom 2.4→1.9 dentro del disco: el stand rack queda fuera |
+
+En los tres clips se ve el stand rack (ya vendido) detrás o debajo del disco. Por eso solo se usan tramos encuadrados dentro del disco. Se revisó cuadro por cuadro.
