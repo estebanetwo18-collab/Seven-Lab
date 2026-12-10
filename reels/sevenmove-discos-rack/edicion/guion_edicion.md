@@ -1,4 +1,4 @@
-# Guion de edición — Reel Seven Move: discos, barra y banca (25,7 s)
+# Guion de edición — Reel Seven Move: discos, barra y banca (24,7 s)
 
 El video usa solo la voz original de Mario. Las frases se reordenaron, pero no se agregó ninguna palabra que él no diga. Los cortes caen en silencios, medidos sobre la forma de onda, y cada unión de audio tiene un crossfade de 24 ms.
 
@@ -18,7 +18,7 @@ El video usa solo la voz original de Mario. Las frases se reordenaron, pero no s
 | 5 | Discos | IMG_7612 | 10.04 – 12.61 | 13.77 – 16.33 | 5 libras junto con sus prensas, |
 | 6 | Barra | IMG_7614 | 4.06 – 7.83 | 16.33 – 20.10 | una barra, ya sea de 35 o 45 libras |
 | 7 | Banca | IMG_7611 | 22.58 – 24.21 | 20.10 – 21.73 | y una banca plana. |
-| 8 | CTA | placa final | — | 21.73 – 25.73 | (texto) logo · Precio normal ~~$1360~~ · **$1100** · **REALIZÁ TU PEDIDO** (centrado) · Ahorrás $260 · En 2027 sube a $1460 · ¡Aprovechá! · @sevenmove |
+| 8 | CTA | placa final | — | 21.73 – 24.73 | (texto) logo · **REALIZÁ TU PEDIDO** (centrado) · @sevenmove — sin precio |
 
 ## Imagen
 
@@ -26,19 +26,20 @@ El video usa solo la voz original de Mario. Las frases se reordenaron, pero no s
 
 | en el Reel (s) | plano | origen | encuadre |
 |---|---|---|---|
-| 0.00 – 1.10 | B-roll: pila de discos de costado | IMG_7611 @ 9.0 | zoom 1.50 → 1.62 |
-| 1.10 – 2.67 | Sync: Mario pregunta junto a los discos | IMG_7612 | push-in 1.04 → 1.12 |
-| 2.67 – 3.67 | Sync: "El combo incluye" | IMG_7611 | 1.00 → 1.06 |
-| 3.67 – 6.21 | Sync: mano sobre el centro azul | IMG_7611 | 1.22 → 1.32 (punch-in que tapa el salto de corte) |
+| 0.00 – 1.60 | B-roll: pila de discos de costado (debajo de la tarjeta de precio) | IMG_7611 @ 9.0 | 1.50 → 1.60 |
+| 1.60 – 2.67 | B-roll: discos y logo | IMG_7612 @ 5.5 | 1.55 → 1.62 |
+| 2.67 – 3.67 | Sync: mano + disco ("El combo incluye") | IMG_7611 | 1.55 → 1.60 |
+| 3.67 – 5.00 | Sync: mano en el centro azul | IMG_7611 | 1.50 → 1.56 |
+| 5.00 – 6.21 | Sync: entra Mario de frente | IMG_7611 | 1.10 → 1.16 |
 | 6.21 – 9.33 | Sync: **señala el logo Seven Move** | IMG_7611 | 1.55 → 1.66 |
 | 9.33 – 11.19 | B-roll: grosor de la pila de discos | IMG_7611 @ 10.0 | 1.45 → 1.55 |
 | 11.19 – 13.77 | Sync: Mario con los discos | IMG_7612 | 1.06 → 1.14 |
 | 13.77 – 16.33 | Sync: **logo de cerca** + "prensas" | IMG_7612 | 1.42 → 1.52 |
-| 16.33 – 18.22 | Sync: Mario con la barra (sin racks; encuadre bajado para la tarjeta de precio) | IMG_7614 | 1.62 → 1.68 |
+| 16.33 – 18.22 | Sync: Mario con la barra (sin racks en cuadro) | IMG_7614 | 1.62 → 1.68 |
 | 18.22 – 20.10 | Sync: punch-in a la barra y las manos | IMG_7614 | 1.62 → 1.70 |
 | 20.10 – 20.70 | Sync: "y una" | IMG_7611 | 1.62 → 1.66 |
 | 20.70 – 21.73 | B-roll: **banca plana** | IMG_7613 @ 3.75 | 1.48 → 1.56 |
-| 21.73 – 25.73 | Placa final (disolvencia de 0,2 s) | — | — |
+| 21.73 – 24.73 | Placa final (disolvencia de 0,2 s) | — | — |
 
 El logo de los discos se ve en 0–1 s, 3,7–9,3 s, 9,3–11 s, 11–13,7 s y 13,8–16,3 s.
 
@@ -48,9 +49,9 @@ Precios dados por Mario (USD): normal $1360, oferta $1100, 2027 $1460. Ahorro mo
 
 | en el Reel (s) | texto |
 |---|---|
-| 3.7 – 9.3 | DISCOS SEVEN MOVE |
+| 0.0 – 5.0 | **Tarjeta de precio** (desde el primer cuadro): Precio normal ~~$1360~~ · **$1100**; 0.6 s "AHORRÁS $260"; 1.4 s "EN 2027 SUBE A $1460 · ¡APROVECHÁ!" |
+| 5.1 – 9.3 | DISCOS SEVEN MOVE |
 | 9.4 – 16.3 | DE 55 A 5 LIBRAS |
-| 16.4 – 21.7 | **Tarjeta de precio:** Precio normal ~~$1360~~ → **$1100**; desde 17.2 "AHORRÁS $260"; desde 18.6 "EN 2027 SUBE A $1460 · ¡APROVECHÁ!" |
 
 ## Audio
 

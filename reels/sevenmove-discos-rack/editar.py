@@ -27,7 +27,7 @@ PIECES = [
     ("D3", "IMG_7614", 4.06, 7.84),   # una barra, ya sea de 35 o 45 libras
     ("E",  "IMG_7611", 22.58, 24.20), # y una banca plana
 ]
-END_CARD = 4.0
+END_CARD = 3.0
 # precios que dio Mario (USD)
 PRECIO_NORMAL, PRECIO_OFERTA, PRECIO_2027 = 1360, 1100, 1460
 MUSIC = f"{ROOT}/musica/mixkit-130.mp3"   # Mixkit Stock Music Free License
@@ -53,32 +53,34 @@ def out_t(pid, src_t):  # tiempo de salida de un instante del original dentro de
 # encuadre: (cx, cy, zoom_inicio, zoom_fin) en coordenadas normalizadas del original
 def T(pid, src): return out_t(pid, src)
 SHOTS = [
-    (0.0,               1.10,              ("broll", "IMG_7611", 9.00),  (0.66, 0.56, 1.50, 1.62)),  # pila de discos
-    (1.10,              T("A", 3.30),      ("sync", "A"),                (0.50, 0.50, 1.04, 1.12)),
-    (T("B1", 0.84),     T("B1", 1.84),     ("sync", "B1"),               (0.50, 0.50, 1.00, 1.06)),
-    (T("B2", 2.30),     T("B2", 4.84),     ("sync", "B2"),               (0.58, 0.50, 1.22, 1.32)),  # mano en el centro azul
+    # 0–5 s: tarjeta de precio arriba -> planos de producto sin la cara de Mario
+    (0.0,               1.60,              ("broll", "IMG_7611", 9.00),  (0.66, 0.56, 1.50, 1.60)),  # pila de discos
+    (1.60,              T("A", 3.30),      ("broll", "IMG_7612", 5.50),  (0.72, 0.62, 1.55, 1.62)),  # discos y logo
+    (T("B1", 0.84),     T("B1", 1.84),     ("sync", "B1"),               (0.72, 0.62, 1.55, 1.60)),  # mano + disco
+    (T("B2", 2.30),     T("B2", 3.63),     ("sync", "B2"),               (0.68, 0.64, 1.50, 1.56)),  # mano en el centro azul
+    (T("B2", 3.63),     T("B2", 4.84),     ("sync", "B2"),               (0.55, 0.50, 1.10, 1.16)),  # entra Mario de frente
     (T("B2", 4.84),     T("B2", 7.98),     ("sync", "B2"),               (0.68, 0.58, 1.55, 1.66)),  # señala el logo
     (T("C1", 5.065),     T("C1", 5.065)+1.86, ("broll", "IMG_7611", 10.00), (0.62, 0.58, 1.45, 1.55)),  # grosor de la pila
     (T("C1", 5.065)+1.86, T("C1", 9.50),    ("sync", "C1"),               (0.50, 0.52, 1.06, 1.14)),
     (T("C2", 10.04),    T("C2", 12.62),    ("sync", "C2"),               (0.47, 0.58, 1.42, 1.52)),  # logo de cerca
     # barra y banca: encuadres cerrados para que no se vean los stand racks (vendidos)
     # (encuadres bajados para dejar arriba el espacio de la tarjeta de precio)
-    (T("D3", 4.06),     T("D3", 5.95),     ("sync", "D3"),               (0.49, 0.35, 1.62, 1.68)),  # Mario con la barra
-    (T("D3", 5.95),     T("D3", 7.84),     ("sync", "D3"),               (0.50, 0.36, 1.70, 1.78)),  # punch-in barra + manos
-    (T("E", 22.58),     T("E", 22.58)+0.60, ("sync", "E"),               (0.47, 0.30, 1.62, 1.66)),
+    (T("D3", 4.06),     T("D3", 5.95),     ("sync", "D3"),               (0.49, 0.50, 1.62, 1.68)),  # Mario con la barra
+    (T("D3", 5.95),     T("D3", 7.84),     ("sync", "D3"),               (0.50, 0.42, 1.62, 1.70)),  # punch-in barra + manos
+    (T("E", 22.58),     T("E", 22.58)+0.60, ("sync", "E"),               (0.47, 0.48, 1.62, 1.66)),
     (T("E", 22.58)+0.60, T("E", 24.20),    ("broll", "IMG_7613", 3.75),  (0.50, 0.68, 1.48, 1.56)),  # banca plana
 ]
 
 # textos de apoyo (máx. 3), todos con palabras que dice Mario (+ la marca impresa en los discos)
 LABELS = [
-    (T("B2", 2.30) + 0.05, T("B2", 7.98) - 0.05, "DISCOS SEVEN MOVE"),
+    (5.10, T("B2", 7.98) - 0.05, "DISCOS SEVEN MOVE"),
     (T("C1", 5.065) + 0.05, T("C2", 12.62) - 0.05, "DE 55 A 5 LIBRAS"),
 ]
-# tarjeta de precio mientras Mario habla de la barra y la banca
-PRICE_IN = T("D3", 4.06) + 0.05
-PRICE_SAVE = PRICE_IN + 0.8      # aparece "AHORRÁS"
-PRICE_2027 = PRICE_IN + 2.2      # aparece "EN 2027…"
-PRICE_OUT = T("E", 24.20)
+# tarjeta de precio al inicio
+PRICE_IN = 0.0                   # el precio abre el Reel (primeros 5 s)
+PRICE_SAVE = 0.6                 # aparece "AHORRÁS"
+PRICE_2027 = 1.4                 # aparece "EN 2027…"
+PRICE_OUT = 5.0
 KEYWORDS = {"DISCOS", "STAND", "RACKS", "BARRA", "BANCA", "PLANA", "COMBO", "PRENSAS", "ACCESORIOS"}
 
 # ---------------------------------------------------------------- palabras (subtítulos)
@@ -321,7 +323,8 @@ def pill(d, cx, cy, txt, f, bg, fg, padx=44, h=None):
 
 def draw_price(img, t):
     if not (PRICE_IN <= t < PRICE_OUT): return
-    k = ease(min(1, (t - PRICE_IN) / 0.3)); out = ease(min(1, max(0, (PRICE_OUT - t) / 0.15)))
+    k = 1.0  # visible desde el primer cuadro
+    out = ease(min(1, max(0, (PRICE_OUT - t) / 0.15)))
     ov = Image.new("RGBA", (W, 760), (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
     al = lambda a=255: int(a * k * out)
     # sombra suave para legibilidad sobre cualquier fondo
@@ -358,11 +361,11 @@ def end_card(k):
     bg = np.where(band[..., None], bg * 0.9 + 255 * 0.1, bg)
     img = Image.fromarray(bg.astype(np.uint8), "RGB").convert("RGBA")
     logo = Image.open(LOGO_W).convert("RGBA").crop((486, 793, 1514, 1207))
-    lw = 640; lh = int(logo.height * lw / logo.width)
+    lw = 820; lh = int(logo.height * lw / logo.width)
     a = ease(min(1, k / 0.45)); sc = 0.94 + 0.06 * a
     lg = logo.resize((int(lw * sc), int(lh * sc)), Image.LANCZOS)
     la = np.array(lg); la[..., 3] = (la[..., 3] * a).astype(np.uint8); lg = Image.fromarray(la)
-    img.alpha_composite(lg, (int(W / 2 - lg.width / 2), int(H / 2 - 420 - lg.height / 2)))
+    img.alpha_composite(lg, (int(W / 2 - lg.width / 2), int(H / 2 - 320 - lg.height / 2)))
     d = ImageDraw.Draw(img)
     b = ease(min(1, max(0, (k - 0.2) / 0.4)))
     # CTA centrado en el cuadro (pauta): placa blanca con texto morado y un pulso suave
@@ -373,15 +376,8 @@ def end_card(k):
     pill = Image.new("RGBA", img.size, (0, 0, 0, 0)); pd = ImageDraw.Draw(pill)
     pd.rounded_rectangle((W / 2 - pw / 2, cy - ph / 2, W / 2 + pw / 2, cy + ph / 2), int(ph / 2), fill=(255, 255, 255, int(255 * b)))
     pd.text((W / 2, cy), txt, font=f1, fill=PURPLE + (int(255 * b),), anchor="mm")
-    A = (255, 255, 255, int(255 * b)); yb = 20 * (1 - b)
-    # precio sobre el CTA
-    pd.text((W / 2 - 100, H / 2 - 250 + yb), "PRECIO NORMAL", font=font(F800, 40), fill=A, anchor="mm")
-    strike_text(pd, (W / 2 + 190, H / 2 - 250 + yb), money(PRECIO_NORMAL), font(F900, 48), A, (230, 40, 60, int(255 * b)), lw=6)
-    pd.text((W / 2, H / 2 - 148 + yb), money(PRECIO_OFERTA), font=font(F900I, 150), fill=A, anchor="mm")
-    # debajo del CTA: ahorro + aviso 2027
-    pd.text((W / 2, H / 2 + 128 + yb), f"AHORRÁS {money(PRECIO_NORMAL - PRECIO_OFERTA)}", font=font(F900, 56), fill=A, anchor="mm")
-    pd.text((W / 2, H / 2 + 196 + yb), f"EN 2027 SUBE A {money(PRECIO_2027)} · ¡APROVECHÁ!", font=font(F800, 38), fill=A, anchor="mm")
-    pd.text((W / 2, H / 2 + 280 + yb), "@sevenmove", font=font(F800, 46), fill=A, anchor="mm")
+    f2 = font(F800, 54)
+    pd.text((W / 2, H / 2 + 150 + 20 * (1 - b)), "@sevenmove", font=f2, fill=(255, 255, 255, int(255 * b)), anchor="mm")
     img.alpha_composite(pill)
     return cv2.cvtColor(np.array(img.convert("RGB")), cv2.COLOR_RGB2BGR)
 
