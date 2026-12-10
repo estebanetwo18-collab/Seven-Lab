@@ -61,8 +61,9 @@ export const Portada: React.FC = () => {
         </div>
       </div>
       <Phone x={600} y={880} w={380} h={460} k={1}>
-        <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <Img src={staticFile('logo_sevenlab.png')} style={{ width: 270 }} />
+        <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 30 }}>
+          <Img src={staticFile('wodify_icono.png')} style={{ width: 150, height: 150, borderRadius: 36 }} />
+          <Img src={staticFile('logo_sevenlab.png')} style={{ width: 220 }} />
         </div>
       </Phone>
       <svg width={W} height={H} style={{ position: 'absolute' }}>

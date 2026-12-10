@@ -17,20 +17,21 @@ import numpy as np
 D = Path(__file__).resolve().parent
 R = D.parent
 SR = 48000
-TOTAL = 70.0
 FPS = 30
 
 # (inicio en el video, [(src_ini, src_fin), ...], tempo)
 LINES = [
     (0.10, [(0.00, 2.94), (3.34, 5.45)], 1.03),
-    (5.30, [(6.09, 10.98)], 1.0),
-    (14.30, [(11.87, 17.20)], 1.0),
-    (28.30, [(17.69, 20.99)], 1.0),
-    (40.30, [(21.44, 28.19)], 1.0),
-    (52.30, [(28.70, 32.65)], 1.0),
-    (62.30, [(33.11, 37.14)], 1.0),
+    (5.55, [(6.09, 10.98)], 1.0),
+    (11.40, [(11.87, 17.20)], 1.0),
+    (18.20, [(17.69, 20.99)], 1.0),
+    (22.80, [(21.44, 28.19)], 1.0),
+    (30.80, [(28.70, 32.65)], 1.0),
+    (36.80, [(33.11, 37.14)], 1.0),
 ]
-SCENES = [0, 5, 14, 28, 40, 52, 62, 70]
+# ritmo rápido: cada escena corta poco después de su frase
+SCENES = [0, 5.4, 11.2, 18.0, 22.6, 30.6, 36.6, 44.6]
+TOTAL = SCENES[-1]
 KEYWORDS = {"wodify", "minuto", "app", "clases", "resultados", "membresía", "reserve", "día", "hora",
             "listo", "campo", "entreno", "tiempo", "rondas", "peso", "récord", "avisos", "semanas",
             "usuario", "whatsapp"}
@@ -160,7 +161,7 @@ EV = {
     "avisos": wt(6, "avisos"), "semanas": wt(6, "semanas"), "usuario": wt(7, "usuario"),
     "whatsapp": wt(7, "WhatsApp"), "hacemos": wt(7, "hacemos"),
 }
-EV["cierre"] = 66.6
+EV["cierre"] = round(EV["hacemos"] + 0.75, 2)
 timeline = {"fps": FPS, "total": TOTAL, "scenes": SCENES, "events": EV, "subs": subs,
             "voice": [{"s": round(a, 3), "e": round(b, 3)} for a, b in spans]}
 (R / "src" / "timeline.json").write_text(json.dumps(timeline, ensure_ascii=False, indent=1))
@@ -174,7 +175,7 @@ SFX += [(EV["dia"] + 0.15, "mixkit-1119.mp3", -14), (EV["hora"] + 0.15, "mixkit-
 SFX += [(EV["entreno"] + 0.2 + i * 0.35, "mixkit-2568.mp3", -20) for i in range(3)]
 SFX += [(EV["record"], "mixkit-1492.mp3", -14), (EV["record"] + 0.05, "mixkit-2568.mp3", -12)]
 SFX += [(EV["avisos"] - 0.2, "mixkit-2568.mp3", -14)]
-SFX += [(62.75, "mixkit-1119.mp3", -10), (EV["cierre"], "mixkit-1492.mp3", -16)]
+SFX += [(SCENES[6] + 0.75, "mixkit-1119.mp3", -10), (EV["cierre"], "mixkit-1492.mp3", -16)]
 (R / "src" / "sfx.json").write_text(json.dumps(SFX))
 
 # ---------------------------------------------------------------- música

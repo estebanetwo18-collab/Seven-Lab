@@ -1,6 +1,6 @@
 import React from 'react';
 import { AbsoluteFill, Img, staticFile } from 'remotion';
-import { BODY, C, EV, H, StepTitle, TITLE, Title, W, bounce, clamp, easeInOut, easeOut, kf, lerp, prog, sceneVis, talk } from './kit';
+import { BODY, C, EV, H, SC, StepTitle, TITLE, Title, W, bounce, clamp, easeInOut, easeOut, kf, lerp, prog, sceneVis, talk } from './kit';
 import { Person, Pose, TapHand } from './Personajes';
 import { AppHeader, Card, Check, Chip, Confetti, ICON, IconBadge, Phone, Star, WD } from './Ui';
 
@@ -17,8 +17,11 @@ const coachIdle = (t: number): Pose => ({ la: [12 + Math.sin(t * 2) * 3, 8], ra:
 
 function Wrap({ t, a, b, children }: { t: number; a: number; b: number; children: React.ReactNode }) {
   if (t < a - 0.01 || t > b + 0.01) return null;
-  const v = sceneVis(t, a, b);
-  return <AbsoluteFill style={{ opacity: v, transform: `translateY(${(1 - v) * 30}px)` }}>{children}</AbsoluteFill>;
+  const kin = a === 0 ? 1 : easeOut(prog(t, a, 0.3));
+  const kout = easeInOut(prog(t, b - 0.3, 0.3));
+  const x = (1 - kin) * 160 - kout * 160;
+  const push = 1 + 0.03 * prog(t, a, b - a);
+  return <AbsoluteFill style={{ opacity: Math.min(1, kin * 1.4) * (1 - kout * 0.9), transform: `translateX(${x}px) scale(${push})`, transformOrigin: '50% 60%' }}>{children}</AbsoluteFill>;
 }
 
 // ---------------------------------------------------------------- 1 · 0–5 s
@@ -35,17 +38,25 @@ export function Escena1({ t }: { t: number }) {
   };
   const sw = (t * 12) % 60; // cronómetro corriendo
   return (
-    <Wrap t={t} a={0} b={5}>
+    <Wrap t={t} a={0} b={SC[1]}>
       <Title t={t} at={0.05} segs={[[{ t: 'WODIFY EN' }], [{ t: '1 MINUTO', c: C.lime }]]} y={280} size={96} />
       <Phone x={600} y={560} w={420} h={760} k={ph}>
-        <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 34 }}>
-          <Img src={staticFile('logo_sevenlab.png')} style={{ width: 300, transform: `scale(${bounce(t, 0.7, 0.5)})` }} />
-          <div style={{ fontFamily: BODY, fontWeight: 600, fontSize: 30, color: WD.grey, opacity: clamp((t - 1.0) / 0.3) }}>en Wodify</div>
-          <svg width={70} height={70} viewBox="0 0 50 50" style={{ opacity: clamp((t - 1.2) / 0.3), transform: `rotate(${t * 300}deg)` }}>
-            <circle cx="25" cy="25" r="19" fill="none" stroke={WD.line} strokeWidth={6} />
-            <path d="M25 6 A19 19 0 0 1 44 25" fill="none" stroke={WD.coral} strokeWidth={6} strokeLinecap="round" />
-          </svg>
-        </div>
+        {/* 1) ícono de la app Wodify  2) abre con el logo del box */}
+        {t < 3.1 && (
+          <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 22, opacity: 1 - prog(t, 2.85, 0.25) }}>
+            <Img src={staticFile('wodify_icono.png')} style={{ width: 190, height: 190, borderRadius: 46, transform: `scale(${bounce(t, 0.9, 0.45) * (1 + 0.25 * prog(t, 2.6, 0.5))})`, boxShadow: '0 12px 24px rgba(0,0,0,.25)' }} />
+            <div style={{ fontFamily: BODY, fontWeight: 600, fontSize: 32, color: WD.ink, opacity: clamp((t - 1.2) / 0.3) }}>Wodify</div>
+          </div>
+        )}
+        {t >= 2.85 && (
+          <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 34, opacity: prog(t, 2.85, 0.25) }}>
+            <Img src={staticFile('logo_sevenlab.png')} style={{ width: 300, transform: `scale(${bounce(t, 2.95, 0.5)})` }} />
+            <svg width={70} height={70} viewBox="0 0 50 50" style={{ transform: `rotate(${t * 300}deg)` }}>
+              <circle cx="25" cy="25" r="19" fill="none" stroke={WD.line} strokeWidth={6} />
+              <path d="M25 6 A19 19 0 0 1 44 25" fill="none" stroke={WD.coral} strokeWidth={6} strokeLinecap="round" />
+            </svg>
+          </div>
+        )}
       </Phone>
       <Stage>
         <Person kind="coach" x={300} y={FLOOR_Y} s={0.92} p={p} />
@@ -57,17 +68,17 @@ export function Escena1({ t }: { t: number }) {
 
 // ---------------------------------------------------------------- 2 · 5–14 s
 export function Escena2({ t }: { t: number }) {
-  const ph = bounce(t, 5.15, 0.55);
+  const ph = bounce(t, SC[1] + 0.15, 0.55);
   const items = [
     { k: 'clases', name: 'Clases', icon: ICON.cal, sub: 'Horarios y reservas' },
     { k: 'resultados', name: 'Resultados', icon: ICON.chart, sub: 'Tus tiempos y marcas' },
     { k: 'membresia', name: 'Membresía', icon: ICON.card, sub: 'Tu plan y pagos' },
   ];
-  const point = clamp((t - 7.4) / 0.3);
+  const point = clamp((t - (EV.clases - 0.3)) / 0.3);
   const p: Pose = { ...coachIdle(t), ra: [lerp(12, 78, point), lerp(8, 30, point)], rh: 'fist', look: [1, -0.3], brow: 0.3 };
   return (
-    <Wrap t={t} a={5} b={14}>
-      <Title t={t} at={5.05} segs={[[{ t: 'LA APP DE' }], [{ t: 'SEVENLAB', c: C.lime }]]} y={280} size={92} />
+    <Wrap t={t} a={SC[1]} b={SC[2]}>
+      <Title t={t} at={SC[1] + 0.05} segs={[[{ t: 'LA APP DE' }], [{ t: 'SEVENLAB', c: C.lime }]]} y={280} size={92} />
       <Phone x={410} y={520} w={600} h={800} k={ph}>
         <AppHeader title="Inicio" />
         <div style={{ padding: '22px 26px', display: 'flex', flexDirection: 'column', gap: 20 }}>
@@ -98,7 +109,7 @@ export function Escena2({ t }: { t: number }) {
 
 // ---------------------------------------------------------------- 3 · 14–28 s
 export function Escena3({ t }: { t: number }) {
-  const ph = bounce(t, 14.15, 0.55);
+  const ph = bounce(t, (SC[2] + 0.15), 0.55);
   const PX = 380, PY = 470, PW = 640, PH = 880;
   const days = [['Dom', 7], ['Lun', 8], ['Mar', 9], ['Mié', 10], ['Jue', 11], ['Vie', 12], ['Sáb', 13]];
   const hours = ['5:00 p. m.', '5:30 p. m.', '6:00 p. m.', '6:30 p. m.'];
@@ -114,17 +125,17 @@ export function Escena3({ t }: { t: number }) {
   const dayX = ox + DX(3), dayY = oy + 180 + 30 + 8 + 33;
   const hourX = ox + HPOS(3)[0], hourY = oy + HPOS(3)[1];
   const btnX = PX + PW / 2, btnY = oy + BTN_Y;
-  const hx = kf(t, [[14.6, 1150], [EV.dia - 0.45, dayX], [EV.dia + 0.15, dayX], [EV.hora - 0.4, hourX], [EV.hora + 0.15, hourX], [EV.listo - 0.35, btnX], [EV.listo + 0.3, btnX], [EV.listo + 0.9, 1200]]);
-  const hy = kf(t, [[14.6, 2100], [EV.dia - 0.45, dayY], [EV.dia + 0.15, dayY], [EV.hora - 0.4, hourY], [EV.hora + 0.15, hourY], [EV.listo - 0.35, btnY], [EV.listo + 0.3, btnY], [EV.listo + 0.9, 2200]]);
+  const hx = kf(t, [[(SC[2] + 0.6), 1150], [EV.dia - 0.45, dayX], [EV.dia + 0.15, dayX], [EV.hora - 0.4, hourX], [EV.hora + 0.15, hourX], [EV.listo - 0.35, btnX], [EV.listo + 0.3, btnX], [EV.listo + 0.9, 1200]]);
+  const hy = kf(t, [[(SC[2] + 0.6), 2100], [EV.dia - 0.45, dayY], [EV.dia + 0.15, dayY], [EV.hora - 0.4, hourY], [EV.hora + 0.15, hourY], [EV.listo - 0.35, btnY], [EV.listo + 0.3, btnY], [EV.listo + 0.9, 2200]]);
   const press = [EV.dia, EV.hora, EV.listo].reduce((m, e) => Math.max(m, 1 - Math.abs(t - e) / 0.12), 0);
   const cheer = t > EV.campo;
   const jump = cheer ? Math.max(0, Math.sin((t - EV.campo) * 7)) * 34 * (t < EV.campo + 2.4 ? 1 : 0) : 0;
   const p: Pose = cheer
     ? { la: [160, 10], ra: [160, 10], lh: 'open', rh: 'open', grin: true, bob: jump, legs: jump > 10 ? 1 : 0, look: [0, -1] }
-    : { la: [14, 8], ra: [lerp(14, 30, clamp((t - 15) / 0.5)), lerp(8, 110, clamp((t - 15) / 0.5))], bob: Math.sin(t * 2) * 2, look: [1, -0.4], brow: t > EV.dia - 0.3 ? 0.6 : 0, grin: done };
+    : { la: [14, 8], ra: [lerp(14, 30, clamp((t - SC[2] - 1) / 0.5)), lerp(8, 110, clamp((t - SC[2] - 1) / 0.5))], bob: Math.sin(t * 2) * 2, look: [1, -0.4], brow: t > EV.dia - 0.3 ? 0.6 : 0, grin: done };
   return (
-    <Wrap t={t} a={14} b={28}>
-      <StepTitle t={t} at={14.05} n={1} text={['RESERVÁ', 'TU CLASE']} y={280} />
+    <Wrap t={t} a={SC[2]} b={SC[3]}>
+      <StepTitle t={t} at={(SC[2] + 0.05)} n={1} text={['RESERVÁ', 'TU CLASE']} y={280} />
       <Phone x={PX} y={PY} w={PW} h={PH} k={ph}>
         <AppHeader title="Calendario de clases" />
         {/* días */}
@@ -177,20 +188,20 @@ export function Escena3({ t }: { t: number }) {
 
 // ---------------------------------------------------------------- 4 · 28–40 s
 export function Escena4({ t }: { t: number }) {
-  const ph = bounce(t, 28.15, 0.55);
+  const ph = bounce(t, (SC[3] + 0.15), 0.55);
   const moves = [
     { n: '400 m', m: 'Correr', icon: ICON.run },
     { n: '15', m: 'Kettlebell swings', icon: ICON.kb },
     { n: '10', m: 'Burpees', icon: ICON.burpee },
   ];
-  const nod = t > 31.8 && t < 33.4 ? Math.sin((t - 31.8) * 12) * 6 : 0;
-  const pa: Pose = { la: [14, 8], ra: [14, 8], look: [-1, -0.2], tilt: nod, brow: 0.5, grin: t > 32, bob: Math.sin(t * 2) * 2 };
-  const thumb = clamp((t - 33.6) / 0.3);
-  const pc: Pose = { ...coachIdle(t), ra: [lerp(12, 34, thumb), lerp(8, 150, thumb)], wink: t > 34.2 && t < 34.7, grin: t > 33.8 };
-  const capK = bounce(t, 32.6, 0.45);
+  const nod = t > (SC[3] + 3.0) && t < (SC[3] + 3.9) ? Math.sin((t - (SC[3] + 3.0)) * 12) * 6 : 0;
+  const pa: Pose = { la: [14, 8], ra: [14, 8], look: [-1, -0.2], tilt: nod, brow: 0.5, grin: t > SC[3] + 2.9, bob: Math.sin(t * 2) * 2 };
+  const thumb = clamp((t - (SC[3] + 2.6)) / 0.3);
+  const pc: Pose = { ...coachIdle(t), ra: [lerp(12, 34, thumb), lerp(8, 150, thumb)], wink: t > (SC[3] + 3.2) && t < (SC[3] + 3.7), grin: t > (SC[3] + 2.8) };
+  const capK = bounce(t, (SC[3] + 2.2), 0.45);
   return (
-    <Wrap t={t} a={28} b={40}>
-      <StepTitle t={t} at={28.05} n={2} text={['MIRÁ EL', 'ENTRENAMIENTO']} y={280} />
+    <Wrap t={t} a={SC[3]} b={SC[4]}>
+      <StepTitle t={t} at={(SC[3] + 0.05)} n={2} text={['MIRÁ EL', 'ENTRENAMIENTO']} y={280} />
       <Phone x={250} y={500} w={580} h={820} k={ph}>
         <AppHeader title="Entreno del día" />
         <div style={{ padding: '18px 24px', display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -224,8 +235,8 @@ export function Escena4({ t }: { t: number }) {
 
 // ---------------------------------------------------------------- 5 · 40–52 s
 export function Escena5({ t }: { t: number }) {
-  const ph = bounce(t, 40.15, 0.55);
-  const T0 = 40.5, T1 = EV.tiempo + 0.1;
+  const ph = bounce(t, (SC[4] + 0.15), 0.55);
+  const T0 = (SC[4] + 0.5), T1 = EV.tiempo + 0.1;
   const secs = Math.round(easeOut(clamp((t - T0) / (T1 - T0))) * 512); // 08:32
   const mm = String(Math.floor(secs / 60)).padStart(2, '0');
   const ss = String(secs % 60).padStart(2, '0');
@@ -238,8 +249,8 @@ export function Escena5({ t }: { t: number }) {
     ? { la: [165, 10], ra: [165, 10], lh: 'open', rh: 'open', grin: true, bob: jump, legs: jump > 10 ? 1 : 0, look: [0, -1] }
     : { la: [14, 8], ra: [30, 110], look: [1, -0.2], brow: t > EV.rompio ? 1 : 0.2, bob: Math.sin(t * 2) * 2, mouth: t > EV.rompio ? 0.5 : 0 };
   return (
-    <Wrap t={t} a={40} b={52}>
-      <StepTitle t={t} at={40.05} n={3} text={['REGISTRÁ TU', 'RESULTADO']} y={280} />
+    <Wrap t={t} a={SC[4]} b={SC[5]}>
+      <StepTitle t={t} at={(SC[4] + 0.05)} n={3} text={['REGISTRÁ TU', 'RESULTADO']} y={280} />
       <Phone x={390} y={500} w={600} h={820} k={ph}>
         <AppHeader title="Registrar resultado" />
         <div style={{ padding: '18px 26px', display: 'flex', flexDirection: 'column', gap: 18 }}>
@@ -249,7 +260,7 @@ export function Escena5({ t }: { t: number }) {
               return <div key={name} style={{ flex: 1, height: 60, borderRadius: 14, background: on ? WD.coral : 'transparent', color: on ? '#fff' : WD.grey, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: BODY, fontWeight: 600, fontSize: 28 }}>{name}</div>;
             })}
           </div>
-          <Card t={t} at={40.4} style={{ textAlign: 'center', padding: '24px 20px' }}>
+          <Card t={t} at={(SC[4] + 0.4)} style={{ textAlign: 'center', padding: '24px 20px' }}>
             <div style={{ fontFamily: BODY, fontWeight: 500, fontSize: 26, color: WD.grey }}>Tu tiempo</div>
             <div style={{ fontFamily: BODY, fontWeight: 700, fontSize: 120, color: WD.ink, letterSpacing: -2, lineHeight: 1.08, transform: `scale(${locked ? 1 + 0.08 * clamp(1 - (t - T1) / 0.3) : 1})`, fontVariantNumeric: 'tabular-nums' }}>{mm}:{ss}</div>
             <div style={{ height: 12, borderRadius: 6, background: '#E3DED7', marginTop: 8, overflow: 'hidden' }}>
@@ -278,21 +289,21 @@ export function Escena5({ t }: { t: number }) {
 
 // ---------------------------------------------------------------- 6 · 52–62 s
 export function Escena6({ t }: { t: number }) {
-  const ph = bounce(t, 52.15, 0.55);
+  const ph = bounce(t, (SC[5] + 0.15), 0.55);
   const nIn = easeOut(clamp((t - (EV.avisos - 0.35)) / 0.4)) * (1 - easeInOut(clamp((t - (EV.avisos + 2.3)) / 0.4)));
   const W0 = EV.semanas - 0.2;
   const weeks = 8;
   const filled = clamp((t - W0) / 2.6) * weeks;
   const n = Math.min(weeks, Math.floor(filled + 0.0001));
-  const pump = t > W0 + 2.7 ? clamp((t - W0 - 2.7) / 0.3) : 0;
+  const pump = t > W0 + 2.2 ? clamp((t - W0 - 2.2) / 0.3) : 0;
   const pc: Pose = { ...coachIdle(t), la: [lerp(12, 150, pump), lerp(8, 40, pump) + (pump > 0.9 ? Math.sin(t * 16) * 10 : 0)], lh: 'fist', grin: pump > 0.5, look: [1, -0.2] };
   return (
-    <Wrap t={t} a={52} b={62}>
-      <StepTitle t={t} at={52.05} n={4} text={['AVISOS', 'Y RACHA']} y={280} />
+    <Wrap t={t} a={SC[5]} b={SC[6]}>
+      <StepTitle t={t} at={(SC[5] + 0.05)} n={4} text={['AVISOS', 'Y RACHA']} y={280} />
       <Phone x={390} y={500} w={600} h={820} k={ph}>
         <AppHeader />
         <div style={{ padding: '24px 26px', display: 'flex', flexDirection: 'column', gap: 22 }}>
-          <div style={{ opacity: clamp((t - 52.4) / 0.3) }}>
+          <div style={{ opacity: clamp((t - (SC[5] + 0.4)) / 0.3) }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ fontFamily: BODY, fontWeight: 600, fontSize: 36, color: WD.ink }}>¡Seguí así!</div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: BODY, fontWeight: 600, fontSize: 28, color: WD.ink }}>
@@ -307,7 +318,7 @@ export function Escena6({ t }: { t: number }) {
               })}
             </div>
           </div>
-          <Card t={t} at={52.6}>
+          <Card t={t} at={(SC[5] + 0.6)}>
             <div style={{ fontFamily: BODY, fontWeight: 600, fontSize: 32, color: WD.ink }}>Racha semanal</div>
             <div style={{ display: 'flex', gap: 8, marginTop: 18 }}>
               {Array.from({ length: weeks }).map((_, i) => {
@@ -349,15 +360,15 @@ export function Escena6({ t }: { t: number }) {
 
 // ---------------------------------------------------------------- 7 · 62–70 s
 export function Escena7({ t }: { t: number }) {
-  const up = clamp((t - 62.2) / 0.45);
-  const hold = t < 63.6 ? 1 : 1 - clamp((t - 63.6) / 0.4);
+  const up = clamp((t - (SC[6] + 0.2)) / 0.45);
+  const hold = t < (SC[6] + 1.6) ? 1 : 1 - clamp((t - (SC[6] + 1.6)) / 0.4);
   const r = easeInOut(up) * hold;
-  const hit = t - 62.75;
-  const pc: Pose = { ...coachIdle(t), ra: [lerp(12, 158, r), lerp(8, 4, r)], rh: 'open', grin: t > 62.7, wink: t > 64.2 && t < 64.7, look: [1, -0.3] };
-  const pa: Pose = { la: [lerp(12, 158, r), lerp(8, 4, r)], ra: [14, 8], lh: 'open', grin: t > 62.7, look: [-1, -0.3], bob: hit > 0 && hit < 0.6 ? Math.sin(hit * 10) * 16 : Math.sin(t * 2) * 2 };
+  const hit = t - (SC[6] + 0.75);
+  const pc: Pose = { ...coachIdle(t), ra: [lerp(12, 158, r), lerp(8, 4, r)], rh: 'open', grin: t > (SC[6] + 0.7), wink: t > (SC[6] + 2.2) && t < (SC[6] + 2.7), look: [1, -0.3] };
+  const pa: Pose = { la: [lerp(12, 158, r), lerp(8, 4, r)], ra: [14, 8], lh: 'open', grin: t > (SC[6] + 0.7), look: [-1, -0.3], bob: hit > 0 && hit < 0.6 ? Math.sin(hit * 10) * 16 : Math.sin(t * 2) * 2 };
   return (
-    <Wrap t={t} a={62} b={67}>
-      <Title t={t} at={62.05} segs={[[{ t: '¿NO TENÉS' }], [{ t: 'TU USUARIO?', c: C.lime }]]} y={280} size={92} sub="Escribinos por WhatsApp" />
+    <Wrap t={t} a={SC[6]} b={EV.cierre + 0.4}>
+      <Title t={t} at={(SC[6] + 0.05)} segs={[[{ t: '¿NO TENÉS' }], [{ t: 'TU USUARIO?', c: C.lime }]]} y={280} size={92} sub="Escribinos por WhatsApp" />
       <Stage>
         <Person kind="coach" x={400} y={FLOOR_Y} s={0.92} p={pc} />
         <Person kind="atleta" x={690} y={FLOOR_Y} s={0.86} p={pa} />
