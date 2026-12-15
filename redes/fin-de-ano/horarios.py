@@ -51,9 +51,13 @@ def encuadre(img, s, src_c, can_c):
     de la foto se rellena con borde reflejado (luego queda bajo viñeta oscura)."""
     a = np.array(img).astype(np.float32)
     Mx = np.float32([[s, 0, can_c[0] - s * src_c[0]], [0, s, can_c[1] - s * src_c[1]]])
-    out = cv2.warpAffine(a, Mx, (W, H), flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REFLECT)
+    out = cv2.warpAffine(a, Mx, (W, H), flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REPLICATE)
     valid = cv2.warpAffine(np.ones(a.shape[:2], np.float32), Mx, (W, H), flags=cv2.INTER_LINEAR,
                            borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+    # fuera de la foto: borde extendido muy desenfocado (sin reflejos), se funde con la viñeta
+    soft = cv2.GaussianBlur(out, (0, 0), 40)
+    v = cv2.GaussianBlur(valid, (0, 0), 18)[..., None]
+    out = out * v + soft * (1 - v)
     return np.clip(out, 0, 255), valid, Mx
 
 
@@ -85,31 +89,25 @@ def comprimir_luces(rgb, umbral, fuerza):
     return rgb * factor
 
 
-def grade(foto, mask, fondo_osc=0.78, blur=2.5, tinte=0.28, extra_osc=None):
-    """Mismo tratamiento para las 3 fotos: azules/césped apagados, luces de piso bajas,
-    fondo oscuro y desenfocado, sujeto nítido con piel natural."""
-    f = foto.copy()
-    f = hsv_desat(f, 175, 250, 0.78)     # pared azul / cian
-    f = hsv_desat(f, 70, 165, 0.0)       # (césped se trata sólo en fondo)
-    fondo = hsv_desat(f, 70, 165, 0.75)  # césped verde fuera del sujeto
-    fondo = comprimir_luces(fondo, 0.45, 0.85)
-    fondo = cv2.GaussianBlur(fondo, (0, 0), blur)
-    fondo *= fondo_osc
+def grade(foto, mask, fondo_osc=0.9, blur=0, tinte=0.28, extra_osc=None):
+    """Tratamiento uniforme en toda la foto (sin recortes ni separación de sujeto):
+    azules y césped apagados, luces de piso bajas, tinte verde en sombras."""
+    f = hsv_desat(foto.copy(), 175, 250, 0.78)   # pared azul / cian
+    f = hsv_desat(f, 95, 165, 0.55)              # césped
+    f = comprimir_luces(f, 0.62, 0.6)
+    f = (f - 128) * 1.05 + 124
+    if blur:
+        f = cv2.GaussianBlur(f, (0, 0), blur)
+    else:
+        bl = cv2.GaussianBlur(f, (0, 0), 1.2)
+        f = f + 0.35 * (f - bl)
+    f *= fondo_osc
     if extra_osc is not None:
-        fondo *= extra_osc[..., None]
-    # tinte verde-petróleo en sombras (como Seven Black)
-    l = fondo.mean(axis=2, keepdims=True) / 255
+        f *= extra_osc[..., None]
+    l = np.clip(f.mean(axis=2, keepdims=True) / 255, 0, 1)
     tint = np.array(VERDE_OSC2, np.float32)
-    fondo = fondo * (1 - tinte * (1 - l)) + tint * tinte * (1 - l) * 2.2
-    # sujeto: leve contraste, luces controladas, nitidez
-    suj = comprimir_luces(f, 0.70, 0.55)
-    suj = (suj - 128) * 1.06 + 124
-    bl = cv2.GaussianBlur(suj, (0, 0), 1.4)
-    suj = suj + 0.55 * (suj - bl)
-    # transición muy suave (dodge & burn), nunca recorte duro
-    m = (np.clip(cv2.GaussianBlur(mask, (0, 0), 8) * 1.2, 0, 1) * 0.45)[..., None]
-    out = fondo * (1 - m) + suj * m
-    return np.clip(out, 0, 255)
+    f = f * (1 - tinte * (1 - l)) + tint * tinte * (1 - l) * 2.2
+    return np.clip(f, 0, 255)
 
 
 def vineta(rgb, abajo=0.97, borde=0.55, arriba=0.55):
@@ -346,13 +344,13 @@ def oscurecer_zona(cx, cy, rx, ry, k):
 
 def build_foto(cfg):
     foto, valid, Mx = encuadre(FOTOS[cfg["src"]], cfg["s"], cfg["src_c"], cfg["can_c"])
-    if cfg.get("sujeto", True):
+    if False:
         z = cfg.get("zona"); mask = mascara_sujeto(foto.astype(np.uint8), zona(*z) if z else None)
     else:
         mask = np.zeros((H, W), np.float32)
     extra = cfg.get("extra_osc")
     extra = extra() if callable(extra) else None
-    g = grade(foto, mask, fondo_osc=cfg.get("fondo_osc", 0.76), blur=cfg.get("blur", 2.5), extra_osc=extra)
+    g = grade(foto, mask, fondo_osc=cfg.get("fondo_osc", 0.76), blur=cfg.get("blur", 0) if cfg["src"] == "_FRM2531" and not cfg.get("sujeto", True) else 0, extra_osc=extra)
     # fuera de la foto original: más oscuro
     g = g * (0.35 + 0.65 * cv2.GaussianBlur(valid, (0, 0), 30)[..., None])
     g = vineta(g, abajo=cfg.get("abajo", 0.96), borde=cfg.get("borde", 0.6), arriba=0.6)
@@ -449,16 +447,10 @@ def render(n):
     foto, mask, foto_raw = build_foto(cfg)
     capas = {}
     capas["01_foto"] = Image.fromarray(foto).convert("RGBA")
-    # placa + sujeto encima (la placa queda parcialmente detrás del sujeto)
+    # placa
     if tx["placa"]:
         pl = bajar(placa(*tx["placa"]))
         capas["02_placa"] = pl
-        # sujeto recortado sobre la placa, sólo donde se cruzan
-        pa = np.array(pl.split()[3]).astype(np.float32) / 255
-        inter = cv2.dilate((pa > 0.05).astype(np.float32), np.ones((25, 25)))
-        sm = mask * inter * cfg.get("sobre_placa", 1.0)
-        suj = np.dstack([foto[..., :3], (sm * 255).astype(np.uint8)])
-        capas["03_sujeto_sobre_placa"] = Image.fromarray(suj, "RGBA")
     # texto
     if n == 3:
         head, head_top = titular(tx["head"], size=236)
