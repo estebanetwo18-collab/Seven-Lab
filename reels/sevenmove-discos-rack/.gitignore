@@ -3,3 +3,4 @@ trabajo/*
 !trabajo/transcripcion.json
 carrusel/tomas/
 trabajo/*.png
+__pycache__/
