@@ -390,7 +390,8 @@ TEXTOS = {
             sec=[("LUNES 28 A JUEVES 31 DE DICIEMBRE", BLANCO)],
             nota=[("EL 31 ABRIMOS SOLO ", BLANCO), ("HASTA MEDIODÍA", G)], placa=("28 AL 31", "DICIEMBRE")),
     5: dict(head=[[("HORARIO", BLANCO)], [("NORMAL", VERDE)]],
-            sec=[("SÁBADO 26 DE DICIEMBRE Y SÁBADO 2 DE ENERO", BLANCO)], placa=("26 DIC", "Y 2 ENE")),
+            sec=[("SÁBADO 26 DE DICIEMBRE Y SÁBADO 2 DE ENERO", BLANCO)],
+            nota=[("CLASES ", BLANCO), ("8, 9 Y 10 A. M.", G)], placa=("26 DIC", "Y 2 ENE")),
     6: dict(head=[[("TODOS LOS ", BLANCO), ("HORARIOS", VERDE)]],
             sec=None, placa=None),
     7: dict(head=[[("FELICES", BLANCO)], [("FIESTAS", VERDE)]],
@@ -400,11 +401,11 @@ TEXTOS = {
 LISTA = [
     ("JUE 24 DIC", ["HASTA MEDIODÍA"]),
     ("VIE 25 DIC", ["CERRADO"]),
-    ("SÁB 26 DIC", ["NORMAL"]),
+    ("SÁB 26 DIC", ["NORMAL: 8, 9 Y 10 A. M."]),
     ("LUN 28 A MIÉ 30 DIC", ["SIN CLASE DE 5 A. M."]),
     ("JUE 31 DIC", ["SIN CLASE DE 5 A. M.", "HASTA MEDIODÍA"]),
     ("VIE 1 ENE", ["CERRADO"]),
-    ("SÁB 2 ENE", ["NORMAL"]),
+    ("SÁB 2 ENE", ["NORMAL: 8, 9 Y 10 A. M."]),
 ]
 
 
