@@ -28,7 +28,7 @@ SEC_SIZE = 46
 NOTE_Y = 1236
 NOTE_SIZE = 34
 # placa
-PLACA = dict(x=588, y=196, w=410, h=262)
+PLACA = dict(x=318, y=222, w=420, h=212)
 
 _fonts = {}
 def F(path, size):
@@ -107,7 +107,7 @@ def grade(foto, mask, fondo_osc=0.78, blur=2.5, tinte=0.28, extra_osc=None):
     bl = cv2.GaussianBlur(suj, (0, 0), 1.4)
     suj = suj + 0.55 * (suj - bl)
     # transición muy suave (dodge & burn), nunca recorte duro
-    m = (np.clip(cv2.GaussianBlur(mask, (0, 0), 30) * 1.4, 0, 1) * 0.85)[..., None]
+    m = (np.clip(cv2.GaussianBlur(mask, (0, 0), 8) * 1.2, 0, 1) * 0.45)[..., None]
     out = fondo * (1 - m) + suj * m
     return np.clip(out, 0, 255)
 
@@ -256,7 +256,7 @@ def placa(linea1, linea2):
     s = SS
     x, y, w, h = PLACA["x"] * s, PLACA["y"] * s, PLACA["w"] * s, PLACA["h"] * s
     sk = 44 * s  # inclinación
-    rot = -2.2  # grados
+    rot = 0.0  # recta
     cara = [(x + sk, y), (x + w + sk * 0.25, y), (x + w - sk * 0.75, y + h), (x - sk * 0.0, y + h)]
     # volumen: desplazado a la derecha/abajo
     dx, dy = 20 * s, 14 * s
@@ -295,34 +295,19 @@ def placa(linea1, linea2):
     area_w = w - sk - 70 * s
     a_ = shear_img(texto_img(linea1, ANTON, 200, BLANCO), 0.2)
     b_ = shear_img(texto_img(linea2, ANTON, 200, BLANCO), 0.2)
-    # línea 1 grande, línea 2 al mismo ancho como máximo y menor alto
-    ka = min(area_w / a_.width, (h * 0.46) / a_.height)
-    kb = min(area_w * 0.92 / b_.width, (h * 0.26) / b_.height, ka * 0.62)
+    # línea 1 grande, línea 2 menor; ambas centradas
+    ka = min(area_w / a_.width, (h * 0.52) / a_.height)
+    kb = min(area_w / b_.width, (h * 0.30) / b_.height, ka * 0.62)
     a_ = a_.resize((int(a_.width * ka), int(a_.height * ka)), Image.LANCZOS)
     b_ = b_.resize((int(b_.width * kb), int(b_.height * kb)), Image.LANCZOS)
     gap = int(10 * s)
     blk_h = a_.height + gap + b_.height
-    top = int(y + 26 * s)
-    cx = x + w / 2 + sk * 0.15
-    # alineado a la derecha como "OFF" bajo el "%": línea 2 a la derecha del bloque
-    left = int(cx - a_.width / 2)
-    txt.alpha_composite(a_, (left, top))
-    txt.alpha_composite(b_, (left + a_.width - b_.width - int(8 * s), top + a_.height + gap))
-    base_y = top + blk_h
+    top = int(y + (h - blk_h) / 2)
+    cx = x + w / 2 + sk * 0.12
+    txt.alpha_composite(a_, (int(cx - a_.width / 2), top))
+    txt.alpha_composite(b_, (int(cx - b_.width / 2), top + a_.height + gap))
     txt = sombra(txt, rad=6, op=0.45, off=(3, 5))
     lay.alpha_composite(txt)
-    # dos líneas blancas
-    d = ImageDraw.Draw(lay)
-    ly = y + h - 46 * s
-    def xl(yv):  # borde izq. del paralelogramo a la altura yv
-        tt = (yv - y) / h
-        return cara[0][0] * (1 - tt) + cara[3][0] * tt
-    def xr(yv):
-        tt = (yv - y) / h
-        return cara[1][0] * (1 - tt) + cara[2][0] * tt
-    l1 = ly; l2 = ly + 16 * s
-    d.line([(xl(l1) + 34 * s, l1), (xr(l1) - 30 * s, l1)], fill=BLANCO + (255,), width=6 * s)
-    d.line([(xl(l2) + 34 * s, l2), (xr(l2) - 90 * s, l2)], fill=BLANCO + (255,), width=6 * s)
     lay = lay.rotate(rot, resample=Image.BICUBIC, center=(x + w / 2, y + h / 2))
     return lay
 
@@ -343,7 +328,7 @@ def logo_layer():
     return sombra(lay, rad=10, op=0.35, off=(0, 3))
 
 # ---------------------------------------------------------------- slides
-FOTOS = {k: Image.open(f"{D}/fotos/{k}.jpg").convert("RGB") for k in ["_FRM2531", "_FRM4514", "IMG_9725"]}
+FOTOS = {k: Image.open(f"{D}/fotos/{k}.jpg").convert("RGB") for k in ["_FRM2531", "_FRM4514", "IMG_9725", "mancuernas", "risas", "bicis", "circulo"]}
 
 
 def zona(xy0, xy1, feather=40):
@@ -377,20 +362,22 @@ def build_foto(cfg):
 
 SLIDES = {
     1: dict(src="_FRM2531", s=0.80, src_c=(1205, 760), can_c=(540, 585),
-            zona=None, fondo_osc=0.84, blur=2,
+            zona=None, fondo_osc=0.9, blur=2,
             extra_osc=lambda: oscurecer_zona(170, 150, 330, 200, 0.92)),  # rótulo de pared
-    2: dict(src="_FRM4514", s=1.42, src_c=(1060, 860), can_c=(470, 690),
-            zona=((140, 330), (1000, 1120)), fondo_osc=0.84, blur=2),
-    3: dict(src="_FRM4514", s=2.0, src_c=(125, 1050), can_c=(360, 690), sujeto=False,
-            fondo_osc=0.62, blur=1.5, abajo=0.97, borde=0.7,
-            extra_osc=lambda: oscurecer_zona(900, 150, 700, 420, 0.75)),
+    2: dict(src="mancuernas", s=0.85, src_c=(985, 350), can_c=(540, 610),
+            zona=None, fondo_osc=0.9, blur=2,
+            extra_osc=lambda: oscurecer_zona(760, 40, 420, 160, 0.6)),
+    3: dict(src="risas", s=0.85, src_c=(700, 480), can_c=(540, 570),
+            zona=None, fondo_osc=0.78, blur=2, abajo=0.98, borde=0.72),
     4: dict(src="IMG_9725", s=1.0, src_c=(940, 820), can_c=(540, 930),
-            zona=None, fondo_osc=0.84, blur=2),
-    5: dict(src="_FRM4514", s=2.15, src_c=(1690, 740), can_c=(470, 640),
-            zona=((150, 200), (1080, 1260)), fondo_osc=0.84, blur=1.8),
+            zona=None, fondo_osc=0.9, blur=2),
+    5: dict(src="bicis", s=0.81, src_c=(666, 705), can_c=(540, 625),
+            zona=None, fondo_osc=0.9, blur=2),
     6: dict(src="_FRM2531", s=0.80, src_c=(1205, 760), can_c=(540, 585), sujeto=False,
             fondo_osc=0.45, blur=10, abajo=0.9, borde=0.75,
             extra_osc=lambda: oscurecer_zona(320, 120, 380, 190, 0.6)),
+    7: dict(src="circulo", s=0.85, src_c=(1000, 490), can_c=(540, 500),
+            zona=None, fondo_osc=0.9, blur=2),
 }
 
 G = "glow"
@@ -398,16 +385,18 @@ TEXTOS = {
     1: dict(head=[[("HORARIOS", BLANCO)], [("FIN DE AÑO", VERDE)]],
             sec=[("GUARDÁ ESTE POST", BLANCO)], placa=None),
     2: dict(head=[[("ABIERTO HASTA", BLANCO)], [("MEDIODÍA", VERDE)]],
-            sec=[("JUEVES 24 Y JUEVES 31 DE DICIEMBRE", BLANCO)], placa=("24 Y 31", "DIC")),
+            sec=[("JUEVES 24 Y JUEVES 31 DE DICIEMBRE", BLANCO)], placa=("24 Y 31", "DICIEMBRE")),
     3: dict(head=[[("CERRADO", BLANCO)]],
             sec=[("VIERNES 25 DE DICIEMBRE Y VIERNES 1 DE ENERO", BLANCO)], placa=("25 DIC", "Y 1 ENE")),
     4: dict(head=[[("NO HAY CLASE", BLANCO)], [("DE ", BLANCO), ("5 A. M.", VERDE)]],
             sec=[("LUNES 28 A JUEVES 31 DE DICIEMBRE", BLANCO)],
-            nota=[("EL 31 ABRIMOS SOLO ", BLANCO), ("HASTA MEDIODÍA", G)], placa=("28 AL 31", "DIC")),
+            nota=[("EL 31 ABRIMOS SOLO ", BLANCO), ("HASTA MEDIODÍA", G)], placa=("28 AL 31", "DICIEMBRE")),
     5: dict(head=[[("HORARIO", BLANCO)], [("NORMAL", VERDE)]],
             sec=[("SÁBADO 26 DE DICIEMBRE Y SÁBADO 2 DE ENERO", BLANCO)], placa=("26 DIC", "Y 2 ENE")),
     6: dict(head=[[("TODOS LOS ", BLANCO), ("HORARIOS", VERDE)]],
-            sec=[("@sevenlab7", G)], placa=None),
+            sec=None, placa=None),
+    7: dict(head=[[("FELICES", BLANCO)], [("FIESTAS", VERDE)]],
+            sec=[("LES DESEA LA COMUNIDAD SEVEN LAB", BLANCO)], placa=None),
 }
 
 LISTA = [
@@ -478,7 +467,7 @@ def render(n):
     else:
         head, head_top = titular(tx["head"])
     txt = sombra(head, rad=18, op=0.5, off=(0, 8))
-    sec = secundaria(tx["sec"])
+    sec = secundaria(tx["sec"]) if tx["sec"] else lienzo()
     if n == 1:
         flecha(sec, SEC_Y)
     if tx.get("nota"):
