@@ -1,3 +1,5 @@
 originales/
 trabajo/*
 !trabajo/transcripcion.json
+carrusel/tomas/
+trabajo/*.png
