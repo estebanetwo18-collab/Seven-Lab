@@ -180,7 +180,7 @@ function pendientes() {
     P.push("");
   }
   P.push("## Archivos y decisiones", "",
-    "- **Tipografía**: no hay manual de marca ni tipografía oficial en la carpeta. Se usa **Inter** (Google Fonts, licencia OFL) como fuente temporal. Para cambiarla: reemplazar `plantillas/fuentes/` y la regla `@font-face` de `plantillas/estilos.css`.",
+    "- **Tipografía**: no hay manual de marca ni tipografía oficial en la carpeta. Se usa **Inter** (Google Fonts, licencia OFL) como fuente temporal para SevenLab. Seven Move usa **Montserrat** (900 itálica en titulares), la misma del reel y el carrusel de discos. Para cambiarlas: reemplazar `plantillas/fuentes/` y las reglas `@font-face` de `plantillas/estilos.css`. Si existe manual de marca, subirlo para confirmar.",
     "- **Logo de SevenLab para fondo oscuro**: no hay versión oficial en blanco. Se usa el logo original a color sobre una base clara (`plantillas/marca/logo-sevenlab-color.png`). Si existe la versión en negativo, ponerla en esa ruta y cambiar `logoSobreOscuro` en `contenido.json`.",
     "- **Logo de Seven Move**: se usa el archivo original en blanco; sobre fondos claros va sobre una base azul noche.",
     "- **Fotos que faltan**: retratos de coaches (uno por historia), miembros con permiso, atletas usando producto, fotos de producto por categoría y del producto nuevo, foto de fisioterapia. Hoy hay fotos reales del box, de grupo y de discos Seven Move.",
@@ -188,6 +188,7 @@ function pendientes() {
     "- **Ubicación**: confirmar que el lugar de SevenLab exista en Instagram para el sticker de ubicación.",
     "- **Dato parcial**: Astrid indicó el 15-dic que los sábados normales hay clases a las 8, 9 y 10 a. m. No se publicó porque la historia también necesita domingo, feriados y la fecha de vigencia.", "",
     "## Diferencias con el PPTX de la auditoría", "",
+    "- Seven Move: el brief y el PPTX usan naranja #E8742A. Por indicación posterior se aplicó la gráfica del reel: degradado turquesa #46BBC1 → morado #5D2264, Montserrat 900 itálica y etiqueta inclinada. Las portadas llevan ese degradado con el ícono en blanco (no fondo noche liso).",
     "- Coaches: el PPTX usa un megáfono; se reemplazó por un silbato, como pide el brief.",
     "- SevenLab en @sevenmove: el PPTX propone un pase al box para quien compra para su casa [CONFIRMAR CON SEVENLAB]; el guion no lo incluye y no se publicó.",
     "- HYROX: el PPTX menciona 'Traé a un compa gratis' en el simulacro [CONFIRMAR]; no se publicó.",

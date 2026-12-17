@@ -6,6 +6,11 @@
   font-weight: 100 900;
   font-display: block;
 }
+/* Seven Move: misma gráfica del reel y el carrusel (Montserrat, OFL) */
+@font-face { font-family: "Montserrat"; src: url("fuentes/Montserrat-600-normal.ttf"); font-weight: 600; font-display: block; }
+@font-face { font-family: "Montserrat"; src: url("fuentes/Montserrat-800-normal.ttf"); font-weight: 800; font-display: block; }
+@font-face { font-family: "Montserrat"; src: url("fuentes/Montserrat-900-normal.ttf"); font-weight: 900; font-display: block; }
+@font-face { font-family: "Montserrat"; src: url("fuentes/Montserrat-900-italic.ttf"); font-weight: 900; font-style: italic; font-display: block; }
 
 :root {
   --noche: #06222C;
@@ -13,6 +18,9 @@
   --lima: #A1CF5F;
   --naranja: #E8742A;
   --naranja-osc: #B5531A; /* naranja legible sobre fondo claro */
+  --turquesa: #46BBC1;    /* Seven Move: gráfica del reel */
+  --morado: #5D2264;
+  --degradado-sm: linear-gradient(90deg, #46BBC1 0%, #5D2264 100%);
   --claro: #F1F3EE;
   --blanco: #FFFFFF;
   --gris-txt: #DCE4E0;    /* texto secundario sobre noche (13:1) */
@@ -30,7 +38,7 @@ body { font-family: "Inter", system-ui, sans-serif; }
   -webkit-font-smoothing: antialiased;
 }
 .marca-sevenlab  { --acento: var(--lima);    --acento-sobre-claro: var(--petroleo); }
-.marca-sevenmove { --acento: var(--naranja); --acento-sobre-claro: var(--naranja-osc); }
+.marca-sevenmove { --acento: var(--turquesa); --acento-sobre-claro: var(--morado); }
 .tema-claro { background: var(--claro); color: var(--noche); }
 
 /* ---------- portada ---------- */
@@ -38,9 +46,9 @@ body { font-family: "Inter", system-ui, sans-serif; }
 .portada .icono { width: 420px; height: 420px; color: var(--acento); display: flex; align-items: center; justify-content: center; }
 .portada .icono svg { display: block; }
 /* Un detalle de cada ícono va en tono claro. Para volver al ícono de un solo color: --detalle: var(--acento) */
-.lienzo { --detalle: var(--claro); }
+.lienzo { --detalle: var(--acento); }
 .detalle { stroke: var(--detalle); }
-.tema-claro .detalle { stroke: var(--noche); }
+.tema-claro .detalle { stroke: var(--detalle); }
 
 /* ---------- zona segura de historias ---------- */
 .zona { position: absolute; left: 80px; right: 80px; top: 250px; bottom: 340px; }
@@ -74,7 +82,7 @@ body { font-family: "Inter", system-ui, sans-serif; }
 .h1.grande { font-size: 140px; }
 .h1.mediano { font-size: 100px; }
 .acc { color: var(--acento); }
-.tema-claro .marca-sevenmove .acc, .tema-claro.marca-sevenmove .acc { color: var(--naranja-osc); }
+.tema-claro .marca-sevenmove .acc, .tema-claro.marca-sevenmove .acc { color: var(--morado); }
 .tema-claro.marca-sevenlab .acc {
   color: var(--noche); background: var(--lima); padding: 0 .12em;
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
@@ -171,3 +179,27 @@ body { font-family: "Inter", system-ui, sans-serif; }
 }
 /* Sobre foto, la etiqueta va en claro para que se lea */
 .lienzo:has(.foto-fondo, .foto-panel) .etiqueta { color: var(--claro); }
+
+/* ===== Seven Move: gráfica del reel (degradado turquesa → morado, Montserrat 900 itálica, etiqueta inclinada) ===== */
+.marca-sevenmove { font-family: "Montserrat", sans-serif; }
+.marca-sevenmove.portada { background: linear-gradient(135deg, #46BBC1 0%, #3E7F95 38%, #5D2264 100%); }
+.marca-sevenmove.portada .icono { color: var(--blanco); }
+.marca-sevenmove.portada { --detalle: var(--blanco); }
+.marca-sevenmove .h1, .marca-sevenmove .pregunta, .marca-sevenmove .dato-valor, .marca-sevenmove .perfil-nombre {
+  font-family: "Montserrat", sans-serif; font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: -0.01em;
+}
+.marca-sevenmove .h1 { font-size: 104px; line-height: 1.04; }
+.marca-sevenmove .h1.grande { font-size: 120px; }
+.marca-sevenmove .h1.mediano { font-size: 86px; }
+.marca-sevenmove .pregunta { font-size: 92px; }
+.marca-sevenmove .etiqueta {
+  display: inline-block; background: var(--degradado-sm); color: var(--blanco);
+  font-weight: 900; font-style: italic; letter-spacing: .02em; text-shadow: 0 1px 6px rgba(6,34,44,.45);
+  padding: 10px 34px; clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+}
+.tema-claro.marca-sevenmove .etiqueta, .marca-sevenmove .lienzo:has(.foto-fondo, .foto-panel) .etiqueta,
+.lienzo.marca-sevenmove:has(.foto-fondo, .foto-panel) .etiqueta { color: var(--blanco); }
+.lienzo.marca-sevenmove:not(.portada)::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 16px; background: linear-gradient(90deg, #5D2264, #46BBC1);
+}
+.marca-sevenmove .num { font-family: "Montserrat", sans-serif; font-weight: 900; font-style: italic; }
