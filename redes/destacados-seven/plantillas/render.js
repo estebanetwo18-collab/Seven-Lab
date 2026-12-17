@@ -144,12 +144,17 @@ export function revisar(root) {
   const out = [];
   root.querySelectorAll(".zona h1, .zona p, .zona li, .zona .dato-valor, .zona .dato-unidad, .zona .dato-etq, .zona .fila, .zona .perfil-nombre, .zona .perfil-meta, .zona .etiqueta, .zona .logo").forEach((el) => {
     const r = el.getBoundingClientRect();
+    if (!r.width && !r.height) return; // oculto (display: none)
     const name = (el.className || el.tagName) + " «" + el.textContent.trim().slice(0, 30) + "»";
     if (r.left < Z.l - 1 || r.right > Z.r + 1 || r.top < Z.t - 1 || r.bottom > Z.b + 1) out.push("fuera de zona segura: " + name);
     if (el.scrollWidth > el.clientWidth + 2 && getComputedStyle(el).display !== "inline") out.push("texto cortado: " + name);
     if (S && !el.closest(".sticker") && r.bottom > S.top && r.top < S.bottom && r.right > S.left && r.left < S.right) out.push("pisa el sticker: " + name);
   });
-  root.querySelectorAll(".cuerpo").forEach((c) => { if (c.scrollHeight > c.clientHeight + 24) out.push("el contenido no cabe en la zona segura"); });
+  // se miden las cajas de los bloques (no scrollHeight: los acentos de Anton lo inflan sin que el texto se salga)
+  root.querySelectorAll(".cuerpo").forEach((c) => {
+    const R = c.getBoundingClientRect();
+    for (const k of c.children) { const x = k.getBoundingClientRect(); if (x.height && (x.top < R.top - 2 || x.bottom > R.bottom + 2)) { out.push("el contenido no cabe en la zona segura"); break; } }
+  });
   return out;
 }
 

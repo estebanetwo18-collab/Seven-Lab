@@ -1,0 +1,26 @@
+DESTACADOS SEVENLAB Y SEVEN MOVE
+================================
+
+1. LISTAS PARA SUBIR
+   exports/sevenlab/portadas/          8 portadas (1080x1920)
+   exports/sevenlab/historias/NN-.../  historias listas por destacado
+   exports/sevenmove/portadas/         8 portadas
+   exports/sevenmove/historias/NN-.../ historias listas por destacado
+
+2. FALTAN DATOS
+   pendientes/<marca>/NN-.../          piezas con la banda PENDIENTE y el dato que falta
+   pendientes.md                       lista de lo que falta y qué piezas desbloquea
+
+3. CÓMO PUBLICAR
+   guia-de-publicacion.md              orden de subida, sticker de enlace y URL de cada historia
+   preview.html                        vista previa de los dos perfiles (abrir con un servidor local)
+
+4. EDITABLES
+   contenido.json                      todos los textos, precios y estados
+   plantillas/                         HTML/CSS, fuentes y logos
+   iconos/                             íconos SVG de las portadas
+   fotos/                              fotos usadas (las sl-*-g.jpg llevan el grado verde del carrusel)
+   generar.mjs                         node generar.mjs  -> regenera todo
+
+Gráfica: SevenLab = carrusel de horarios (Anton, verde #8AD254).
+         Seven Move = reel de discos y rack (Montserrat itálica, degradado turquesa -> morado).

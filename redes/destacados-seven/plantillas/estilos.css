@@ -6,6 +6,7 @@
   font-weight: 100 900;
   font-display: block;
 }
+@font-face { font-family: "Anton"; src: url("fuentes/Anton-Regular.ttf"); font-display: block; }
 /* Seven Move: misma gráfica del reel y el carrusel (Montserrat, OFL) */
 @font-face { font-family: "Montserrat"; src: url("fuentes/Montserrat-600-normal.ttf"); font-weight: 600; font-display: block; }
 @font-face { font-family: "Montserrat"; src: url("fuentes/Montserrat-800-normal.ttf"); font-weight: 800; font-display: block; }
@@ -37,7 +38,7 @@ body { font-family: "Inter", system-ui, sans-serif; }
   font-family: "Inter", sans-serif;
   -webkit-font-smoothing: antialiased;
 }
-.marca-sevenlab  { --acento: var(--lima);    --acento-sobre-claro: var(--petroleo); }
+.marca-sevenlab  { --acento: #8AD254; --acento-sobre-claro: #8AD254; }
 .marca-sevenmove { --acento: var(--turquesa); --acento-sobre-claro: var(--morado); }
 .tema-claro { background: var(--claro); color: var(--noche); }
 
@@ -203,3 +204,63 @@ body { font-family: "Inter", system-ui, sans-serif; }
   content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 16px; background: linear-gradient(90deg, #5D2264, #46BBC1);
 }
 .marca-sevenmove .num { font-family: "Montserrat", sans-serif; font-weight: 900; font-style: italic; }
+
+/* ===== SevenLab: gráfica del carrusel de horarios (Anton, verde #8AD254, foto con grado verde oscuro, logo blanco centrado) ===== */
+.lienzo.marca-sevenlab, .lienzo.marca-sevenlab.tema-claro {
+  background: radial-gradient(120% 80% at 50% 40%, #002818 0%, #01180E 70%); color: var(--blanco);
+  font-family: "Anton", sans-serif;
+}
+.marca-sevenlab.portada { background: radial-gradient(75% 75% at 50% 45%, #003A22 0%, #01180E 80%); }
+.marca-sevenlab .cabecera { justify-content: center; }
+.marca-sevenlab .logo-sevenlab, .tema-claro .marca-sevenlab .logo-sevenlab, .marca-sevenlab.tema-claro .logo-sevenlab { background: none; padding: 0; height: 120px; }
+.marca-sevenlab .logo-sevenlab img { height: 120px; }
+.marca-sevenlab .etiqueta { display: none; }
+.marca-sevenlab .h1, .marca-sevenlab .pregunta, .marca-sevenlab .perfil-nombre, .marca-sevenlab .dato-valor {
+  font-family: "Anton", sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: 0; line-height: 1.0;
+}
+.marca-sevenlab .h1 { font-size: 150px; }
+.marca-sevenlab .h1.grande { font-size: 170px; }
+.marca-sevenlab .h1.mediano { font-size: 120px; }
+.marca-sevenlab .pregunta { font-size: 130px; }
+.marca-sevenlab .acc, .marca-sevenlab.tema-claro .acc { color: #8AD254; background: none; padding: 0; }
+.marca-sevenlab .sub, .marca-sevenlab .nota, .marca-sevenlab .respuesta, .marca-sevenlab .perfil-frase,
+.marca-sevenlab .dato-unidad, .marca-sevenlab .dato-etq, .marca-sevenlab .perfil-meta,
+.marca-sevenlab.tema-claro .sub, .marca-sevenlab.tema-claro .nota {
+  font-family: "Anton", sans-serif; font-weight: 400; text-transform: uppercase; color: var(--blanco); letter-spacing: .01em;
+}
+.marca-sevenlab .sub { font-size: 56px; margin-top: 28px; }
+.marca-sevenlab .respuesta { font-size: 66px; }
+.marca-sevenlab .nota { font-size: 44px; }
+.marca-sevenlab .perfil-meta { color: #8AD254; }
+.marca-sevenlab .lista li { font-family: "Anton", sans-serif; font-weight: 400; text-transform: uppercase; font-size: 76px; }
+.marca-sevenlab .lista.compacta li { font-size: 58px; }
+.marca-sevenlab .lista .num { color: #01180E; font-family: "Montserrat", sans-serif; font-weight: 900; font-style: italic; border-radius: 10px; transform: skewX(-8deg); }
+.marca-sevenlab .tabla { background: rgba(1,24,14,.6); border: 0; padding: 8px 40px; }
+.marca-sevenlab .tabla .fila { font-family: "Anton", sans-serif; text-transform: uppercase; font-size: 56px; border-bottom-color: rgba(255,255,255,.18); }
+.marca-sevenlab .tabla .fila:last-child { border-bottom: 0; }
+.marca-sevenlab .tabla .fila .k { font-weight: 400; color: #8AD254; }
+.marca-sevenlab .tabla .fila .v { color: var(--blanco); }
+.marca-sevenlab .velo {
+  background: linear-gradient(180deg, rgba(1,24,14,.85) 0%, rgba(1,24,14,.35) 14%, rgba(1,24,14,0) 28%, rgba(1,24,14,0) 40%,
+    rgba(1,24,14,.85) 64%, #01180E 84%, #01180E 100%);
+}
+.marca-sevenlab .foto-panel::after {
+  background: linear-gradient(180deg, rgba(1,24,14,.85) 0%, rgba(1,24,14,.3) 16%, rgba(1,24,14,0) 30%, rgba(1,24,14,0) 58%, #01180E 100%);
+}
+.marca-sevenlab .perfil-foto { background: #002818; }
+.marca-sevenlab .hueco { color: var(--amarillo-pend); border-color: var(--amarillo-pend); background: rgba(255,216,77,.08); }
+
+/* ===== Composición centrada en ambas marcas (como el carrusel y el video) ===== */
+.cuerpo { align-items: center; text-align: center; }
+.icono-grande { justify-content: center; }
+.h1, .pregunta { text-wrap: balance; }
+.lista { align-self: center; }
+.lista li { text-align: left; }
+.tabla { align-self: stretch; text-align: left; }
+.fila-dato { justify-content: center; }
+.perfil-foto { align-self: stretch; }
+
+/* CTA: el texto termina arriba del sticker, va un poco más chico */
+.marca-sevenlab .cuerpo[style*="bottom:270px"] .h1.grande { font-size: 140px; }
+.marca-sevenlab .cuerpo[style*="bottom:270px"] .icono-grande { margin-bottom: 40px; }
+.marca-sevenlab .h1, .marca-sevenlab .pregunta { line-height: 1.08; }

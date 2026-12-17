@@ -8,8 +8,8 @@
     "sevenlab": {
       "nombre": "SevenLab",
       "usuario": "sevenlab7",
-      "logo": "plantillas/marca/logo-sevenlab-color.png",
-      "logoSobreOscuro": false,
+      "logo": "plantillas/marca/logo-sevenlab-blanco.png",
+      "logoSobreOscuro": true,
       "perfil": {
         "publicaciones": "418",
         "seguidores": "1.922",
@@ -90,7 +90,7 @@
           "estado": "lista",
           "tipo": "foto",
           "foto": {
-            "archivo": "sl-risas.jpg",
+            "archivo": "sl-risas-g.jpg",
             "posicion": "50% 30%"
           },
           "titulo": "De todos\npara *todos.*",
@@ -113,7 +113,7 @@
           "estado": "lista",
           "tipo": "cta",
           "foto": {
-            "archivo": "sl-bicis.jpg",
+            "archivo": "sl-bicis-g.jpg",
             "posicion": "50% 38%"
           },
           "titulo": "Agendá tu\n*clase de prueba.*",
@@ -255,7 +255,7 @@
           "estado": "lista",
           "tipo": "foto-arriba",
           "foto": {
-            "archivo": "sl-circulo.jpg",
+            "archivo": "sl-circulo-g.jpg",
             "posicion": "55% 50%"
           },
           "titulo": "Esto también\nes *SevenLab.*",
@@ -309,7 +309,7 @@
           "estado": "lista",
           "tipo": "foto-arriba",
           "foto": {
-            "archivo": "sl-coaches.jpg",
+            "archivo": "sl-coaches-g.jpg",
             "posicion": "60% 40%"
           },
           "titulo": "Ellos\n*te reciben.*",
@@ -373,7 +373,7 @@
           "estado": "lista",
           "tipo": "foto",
           "foto": {
-            "archivo": "sl-trineo.jpg",
+            "archivo": "sl-trineo-g.jpg",
             "posicion": "40% 50%"
           },
           "titulo": "¿Tu primer HYROX?\n*Preparate acá.*",
@@ -454,7 +454,7 @@
           "estado": "lista",
           "tipo": "foto-arriba",
           "foto": {
-            "archivo": "sl-mancuernas.jpg",
+            "archivo": "sl-mancuernas-g.jpg",
             "posicion": "50% 30%"
           },
           "titulo": "Lo usás en clase.\n*Llevátelo a casa.*",
@@ -626,7 +626,7 @@
           "estado": "lista",
           "tipo": "foto",
           "foto": {
-            "archivo": "sl-gusano.jpg",
+            "archivo": "sl-gusano-g.jpg",
             "posicion": "50% 50%"
           },
           "titulo": "Usá el equipo en una *clase real.*",
@@ -719,7 +719,7 @@
           "estado": "lista",
           "tipo": "foto",
           "foto": {
-            "archivo": "sl-levantamiento.jpg",
+            "archivo": "sl-levantamiento-g.jpg",
             "posicion": "50% 40%"
           },
           "titulo": "El equipo se entiende\n*cuando se usa.*",
