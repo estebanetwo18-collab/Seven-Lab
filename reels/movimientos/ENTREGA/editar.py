@@ -177,17 +177,31 @@ def capas_nombre(nombre, idx):
     return [(palabra(nombre, BLANCO, 120), 0.04)]
 
 
-# gancho palabra por palabra, al ritmo de la voz (segundos dentro del clip)
-GANCHO = [("Movimientos", BLANCO, 0.21), ("del", BLANCO, 0.72), ("box", BLANCO, 1.05),
-          ("¿Cuál", BLANCO, 1.73), ("es", BLANCO, 1.92), ("tu", BLANCO, 2.02), ("favorito?", BLANCO, 2.12)]
+# gancho como el reel anterior (título grande arriba + banda), con la letra de los reels (Inter Bold, blanco)
+ALTO_GANCHO, Y_GANCHO = 600, 300
 
 
 def capas_gancho():
-    capas = []
-    for k, (txt, col, t0) in enumerate(GANCHO):
-        t1 = GANCHO[k + 1][2] if k + 1 < len(GANCHO) else None
-        capas.append((palabra(txt, col, 120), t0, t1))
-    return capas
+    def linea(txt, y, sz):
+        f = font(FINTER, sz)
+        im = Image.new("RGBA", (W, ALTO_GANCHO), (0, 0, 0, 0))
+        sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        texto(ImageDraw.Draw(sh), (W / 2, y + 6), txt, f, (0, 0, 0, 170))
+        im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(10)))
+        texto(ImageDraw.Draw(im), (W / 2, y), txt, f, BLANCO)
+        return im
+    l1 = linea("Movimientos", 0, 150)
+    l2 = linea("del box", 165, 150)
+    l3 = Image.new("RGBA", (W, ALTO_GANCHO), (0, 0, 0, 0))
+    d = ImageDraw.Draw(l3)
+    f2 = font(FINTER, 62)
+    t = "¿Cuál es tu favorito?"
+    bw = ancho(t, f2) + 90
+    y0 = 380
+    d.rounded_rectangle((W / 2 - bw / 2, y0, W / 2 + bw / 2, y0 + 110), 55, fill=(0, 0, 0, 150))
+    texto(d, (W / 2, y0 + 18), t, f2, BLANCO)
+    # entra al ritmo de la voz: "Movimientos" 0.2 s · "del box" 0.7 s · "¿Cuál es tu favorito?" 1.7 s
+    return [(l1, 0.20), (l2, 0.70), (l3, 1.70)]
 
 
 def marca_agua():
@@ -247,9 +261,14 @@ def segmento(i, nombre, toma, a, b, con_texto):
     fc += "[v0][1:v]overlay=0:0[v1];"
     if con_texto:
         carpeta = f"{TMP}/anim{i:02d}"
-        pop_frames(capas_gancho() if nombre == "gancho" else capas_nombre(nombre, i), dur, ALTO_TXT, carpeta)
+        if nombre == "gancho":
+            pop_frames(capas_gancho(), dur, ALTO_GANCHO, carpeta)
+            y_txt = Y_GANCHO
+        else:
+            pop_frames(capas_nombre(nombre, i), dur, ALTO_TXT, carpeta)
+            y_txt = Y_TXT
         ins += ["-framerate", str(FPS), "-i", f"{carpeta}/%04d.png"]
-        fc += f"[v1][2:v]overlay=0:{Y_TXT}:eof_action=pass,format=yuv420p[v]"
+        fc += f"[v1][2:v]overlay=0:{y_txt}:eof_action=pass,format=yuv420p[v]"
     else:
         fc += "[v1]format=yuv420p[v]"
     run(["ffmpeg", "-v", "error", "-y", *ins, "-filter_complex", fc, "-map", "[v]", "-map", "0:a?",
@@ -312,26 +331,29 @@ def armar(con_texto, total, voz):
 
 
 def portada():
+    """misma línea que las portadas de los reels (ej. "Pecados de box"): Anton blanco + caja lima, degradado azul."""
+    anton = f"{D}/marca/Anton-Regular.ttf"
     src = orig("IMG_7450")
     run(["ffmpeg", "-v", "error", "-y", "-ss", "3.5", "-i", src, "-frames:v", "1", "-vf", GRADO, f"{TMP}/portada_foto.png"])
     im = Image.open(f"{TMP}/portada_foto.png").convert("RGBA").resize((W, H))
     v = Image.new("L", (W, H), 0)
     px = v.load()
     for y in range(H):
-        a = int(170 * min(1, max(0, (y - 900) / 600)) ** 1.3)
+        a = int(255 * min(1, max(0, (y - 1050) / 750)) ** 1.1)
         for x in range(W):
             px[x, y] = a
-    sombra = Image.new("RGBA", (W, H), (0, 0, 0, 255))
-    sombra.putalpha(v)
-    im.alpha_composite(sombra)
-    im.alpha_composite(marca_agua())
-    # título dentro del área central que se ve en el perfil (recorte 3:4, y 240-1680), con la letra de los reels
-    for txt, col, y, sz in (("Movimientos", BLANCO, 1180, 150), ("del box", BLANCO, 1350, 150), ("¿Cuál es tu favorito?", BLANCO, 1530, 62)):
-        f = font(FINTER, sz)
-        sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        texto(ImageDraw.Draw(sh), (W / 2, y + 6), txt, f, (0, 0, 0, 160))
-        im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(10)))
-        texto(ImageDraw.Draw(im), (W / 2, y), txt, f, col)
+    azul = Image.new("RGBA", (W, H), (8, 36, 72, 255))
+    azul.putalpha(v)
+    im.alpha_composite(azul)
+    d = ImageDraw.Draw(im)
+    f1 = font(anton, 180)
+    texto(d, (W / 2, 1180), "MOVIMIENTOS", f1, (245, 245, 242))
+    t2 = "DEL BOX"
+    bw = ancho(t2, f1) + 60
+    d.rectangle((W / 2 - bw / 2, 1410, W / 2 + bw / 2, 1570), fill=LIMA)
+    texto(d, (W / 2, 1376), t2, f1, (12, 36, 64))
+    f3 = font(F800, 40)
+    texto(d, (W / 2, 1625), "SEVENLAB  ·  LAGUNILLA, HEREDIA", f3, BLANCO, tr=2)
     im.convert("RGB").save(f"{OUT}/SevenLab_Movimientos_del_box_portada.png")
 
 
