@@ -17,6 +17,7 @@ BLANCO = (255, 255, 255)
 F900 = f"{D}/marca/Montserrat-900-normal.ttf"
 F800 = f"{D}/marca/Montserrat-800-normal.ttf"
 VOZ = "ElevenLabs_2026-12-17T21_19_24"
+MUSICA = f"{D}/musica/Unleashed_Power.mp4"
 
 # frases de la voz (inicio, fin) en segundos del mp3, medidas con silencedetect
 FRASES = {
@@ -35,7 +36,7 @@ CLIPS = [
     ("Muscle Clean", "IMG_7443", 6.6, 9.0),
     ("Power Clean", "IMG_7442", 1.9, 4.4),
     ("Squat Clean", "IMG_7445", 5.1, 7.9),
-    ("Shoulder Press", "IMG_7454", 4.6, 7.3),   # arranca con la barra en los hombros
+    ("Shoulder Press", "IMG_7455", 3.3, 6.3),   # press estricto, arranca con la barra en los hombros
     ("Push Press", "IMG_7448", 4.2, 6.8),       # arranca con la barra en los hombros
     ("Push Jerk", "IMG_7456", 5.0, 7.6),        # arranca con la barra en los hombros
     ("Split Jerk", "IMG_7450", 2.0, 5.0),       # arranca con la barra en los hombros
@@ -283,8 +284,13 @@ def armar(con_texto, total, voz):
     base = f"{TMP}/base_{con_texto}.mp4"
     run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lista, "-c", "copy", base])
     nombre = "SevenLab_Movimientos_del_box.mp4" if con_texto else "SevenLab_Movimientos_del_box_SIN_TEXTOS.mp4"
-    run(["ffmpeg", "-v", "error", "-y", "-i", base, "-i", voz, "-filter_complex",
-         "[0:a]volume=1[amb];[amb][1:a]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.89[a]",
+    # música muy bajita (-20 dB) y se baja un poco más cuando habla la voz
+    fin = round(total - 1.5, 2)
+    run(["ffmpeg", "-v", "error", "-y", "-i", base, "-i", voz, "-i", MUSICA, "-filter_complex",
+         f"[1:a]asplit=2[v1][v2];"
+         f"[2:a]atrim=0:{total},asetpts=PTS-STARTPTS,volume=-20dB,afade=t=in:d=0.4,afade=t=out:st={fin}:d=1.5[m0];"
+         f"[m0][v2]sidechaincompress=threshold=0.05:ratio=4:attack=20:release=300[m];"
+         "[0:a][v1][m]amix=inputs=3:normalize=0:duration=first,alimiter=limit=0.89[a]",
          "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
          f"{OUT}/{nombre}"])
 
