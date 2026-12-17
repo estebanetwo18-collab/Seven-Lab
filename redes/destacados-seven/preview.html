@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Destacados Seven · vista previa</title>
+<style>
+  @font-face { font-family: "Inter"; src: url("plantillas/fuentes/Inter.ttf"); font-weight: 100 900; }
+  :root { --noche:#06222C; --petroleo:#003C4D; --lima:#A1CF5F; --naranja:#E8742A; --claro:#F1F3EE; --txt:#0B1A20; --gris:#5B6B70; --borde:#DDE3E0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Inter", system-ui, -apple-system, sans-serif; background: var(--claro); color: var(--txt); }
+  header.top { padding: 28px 16px 8px; max-width: 1180px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: baseline; justify-content: space-between; }
+  header.top h1 { font-size: 22px; letter-spacing: -.01em; }
+  header.top label { font-size: 14px; color: var(--gris); display: flex; gap: 8px; align-items: center; cursor: pointer; }
+  .perfiles { max-width: 1180px; margin: 0 auto; padding: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+  .perfil { background: #fff; border: 1px solid var(--borde); border-radius: 18px; padding: 20px 16px 18px; min-width: 0; }
+  .cab { display: flex; gap: 18px; align-items: center; }
+  .avatar { width: 84px; height: 84px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 1px solid var(--borde); }
+  .avatar img { width: 78%; }
+  .usuario { font-weight: 700; font-size: 18px; }
+  .cifras { font-size: 14px; color: var(--gris); margin-top: 4px; }
+  .bio { margin-top: 14px; font-size: 14px; line-height: 1.45; }
+  .bio b { display: block; }
+  .bio .link { color: #00376B; font-weight: 600; }
+  .botones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+  .botones span { text-align: center; padding: 8px; border-radius: 8px; font-size: 14px; font-weight: 600; background: #EFEFEF; }
+  .botones span:first-child { background: #0095F6; color: #fff; }
+  .fila-dest { display: flex; gap: 14px; overflow-x: auto; margin-top: 18px; padding-bottom: 6px; scroll-snap-type: x mandatory; }
+  .dest { flex: none; width: 72px; text-align: center; background: none; border: 0; cursor: pointer; font: inherit; color: inherit; scroll-snap-align: start; }
+  .dest .circ { width: 68px; height: 68px; border-radius: 50%; padding: 3px; border: 1px solid #C7CDCB; margin: 0 auto; }
+  .dest img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+  .dest small { display: block; font-size: 12px; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dest .cnt { display: block; font-size: 11px; color: var(--gris); }
+  section.todas { max-width: 1180px; margin: 8px auto 40px; padding: 0 16px; }
+  section.todas h2 { font-size: 20px; margin: 28px 0 6px; }
+  section.todas h3 { font-size: 15px; margin: 18px 0 8px; color: var(--gris); font-weight: 600; }
+  .grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
+  .miniatura { position: relative; border: 0; padding: 0; background: none; cursor: pointer; }
+  .miniatura img { width: 100%; aspect-ratio: 9/16; object-fit: cover; border-radius: 10px; display: block; background: #ccc; }
+  .chip { position: absolute; left: 6px; bottom: 6px; font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 99px; background: #fff; }
+  .chip.p { background: #FFD84D; }
+  .oculto { display: none !important; }
+  /* visor */
+  .visor { position: fixed; inset: 0; background: rgba(0,0,0,.92); display: flex; align-items: center; justify-content: center; z-index: 10; }
+  .marco { position: relative; height: min(92vh, 177.7vw); aspect-ratio: 9/16; }
+  .marco img { width: 100%; height: 100%; border-radius: 12px; display: block; object-fit: contain; background: #000; }
+  .barras { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; gap: 4px; }
+  .barras i { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.35); }
+  .barras i.on { background: #fff; }
+  .zona-toque { position: absolute; top: 0; bottom: 0; width: 50%; background: none; border: 0; cursor: pointer; }
+  .zona-toque.izq { left: 0; } .zona-toque.der { right: 0; }
+  .cerrar { position: absolute; top: 22px; right: 14px; color: #fff; background: rgba(0,0,0,.35); border: 0; width: 40px; height: 40px; border-radius: 50%; font-size: 22px; cursor: pointer; z-index: 2; }
+  .titulo-visor { position: absolute; top: 22px; left: 14px; color: #fff; font-size: 14px; font-weight: 600; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Destacados Seven · vista previa</h1>
+  <label><input type="checkbox" id="verPend"> Mostrar piezas pendientes</label>
+</header>
+<div class="perfiles" id="perfiles"></div>
+<section class="todas" id="todas"></section>
+<div class="visor oculto" id="visor" role="dialog" aria-modal="true">
+  <div class="marco">
+    <img id="vImg" alt="">
+    <div class="barras" id="vBarras"></div>
+    <div class="titulo-visor" id="vTitulo"></div>
+    <button class="zona-toque izq" id="vPrev" aria-label="Anterior"></button>
+    <button class="zona-toque der" id="vNext" aria-label="Siguiente"></button>
+    <button class="cerrar" id="vCerrar" aria-label="Cerrar">×</button>
+  </div>
+</div>
+<script>
+const MARCAS = [{"id":"sevenlab","nombre":"SevenLab","usuario":"sevenlab7","logo":"plantillas/marca/logo-sevenlab-color.png","logoSobreOscuro":false,"perfil":{"publicaciones":"418","seguidores":"1.922","nombre":"SevenLab | CrossFit y HYROX en Heredia","bio":["Box funcional, CrossFit y HYROX en Lagunilla, Heredia 📍","De todos para todos: cualquier edad y nivel 💚","Equipo: @sevenmove","Agendá tu clase 👇"],"enlace":"Clase de prueba · Equipo @sevenmove +1"},"destacados":[{"nombre":"Empezá","portada":"exports/sevenlab/portadas/sevenlab-01-empeza.png","historias":[{"img":"exports/sevenlab/historias/01-empeza/sevenlab-01-empeza-01.png","lista":true,"motivo":""},{"img":"exports/sevenlab/historias/01-empeza/sevenlab-01-empeza-02.png","lista":true,"motivo":""},{"img":"exports/sevenlab/historias/01-empeza/sevenlab-01-empeza-03.png","lista":true,"motivo":""},{"img":"exports/sevenlab/historias/01-empeza/sevenlab-01-empeza-04.png","lista":true,"motivo":""}]},{"nombre":"Horarios","portada":"exports/sevenlab/portadas/sevenlab-02-horarios.png","historias":[{"img":"exports/sevenlab/historias/02-horarios/sevenlab-02-horarios-01.png","lista":true,"motivo":""},{"img":"pendientes/sevenlab/02-horarios/sevenlab-02-horarios-02.png","lista":false,"motivo":"horario de lunes a viernes y fecha desde la que rige"},{"img":"pendientes/sevenlab/02-horarios/sevenlab-02-horarios-03.png","lista":false,"motivo":"horario de sábado, domingo y feriados, y fecha desde la que rige"},{"img":"exports/sevenlab/historias/02-horarios/sevenlab-02-horarios-04.png","lista":true,"motivo":""}]},{"nombre":"Planes","portada":"exports/sevenlab/portadas/sevenlab-03-planes.png","historias":[{"img":"exports/sevenlab/historias/03-planes/sevenlab-03-planes-01.png","lista":true,"motivo":""},{"img":"pendientes/sevenlab/03-planes/sevenlab-03-planes-02.png","lista":false,"motivo":"vigencia del precio del plan Ilimitado y qué incluye"},{"img":"pendientes/sevenlab/03-planes/sevenlab-03-planes-03.png","lista":false,"motivo":"nombres, precios y condiciones de los otros planes"},{"img":"exports/sevenlab/historias/03-planes/sevenlab-03-planes-04.png","lista":true,"motivo":""}]},{"nombre":"Comunidad","portada":"exports/sevenlab/portadas/sevenlab-04-comunidad.png","historias":[{"img":"exports/sevenlab/historias/04-comunidad/sevenlab-04-comunidad-01.png","lista":true,"motivo":""},{"img":"pendientes/sevenlab/04-comunidad/sevenlab-04-comunidad-02.png","lista":false,"motivo":"foto, nombre, tiempo en el box, frase textual y permiso firmado del miembro 1"},{"img":"pendientes/sevenlab/04-comunidad/sevenlab-04-comunidad-03.png","lista":false,"motivo":"foto, nombre, tiempo en el box, frase textual y permiso firmado del miembro 2"},{"img":"pendientes/sevenlab/04-comunidad/sevenlab-04-comunidad-04.png","lista":false,"motivo":"foto, nombre, tiempo en el box, frase textual y permiso firmado del miembro 3"},{"img":"exports/sevenlab/historias/04-comunidad/sevenlab-04-comunidad-05.png","lista":true,"motivo":""}]},{"nombre":"Coaches","portada":"exports/sevenlab/portadas/sevenlab-05-coaches.png","historias":[{"img":"exports/sevenlab/historias/05-coaches/sevenlab-05-coaches-01.png","lista":true,"motivo":""},{"img":"pendientes/sevenlab/05-coaches/sevenlab-05-coaches-02.png","lista":false,"motivo":"foto, nombre, especialidad y qué le apasiona al coach 1 (y cuántos coaches van)"},{"img":"pendientes/sevenlab/05-coaches/sevenlab-05-coaches-03.png","lista":false,"motivo":"foto, nombre, especialidad y qué le apasiona al coach 2 (y cuántos coaches van)"},{"img":"pendientes/sevenlab/05-coaches/sevenlab-05-coaches-04.png","lista":false,"motivo":"foto, nombre, especialidad y qué le apasiona al coach 3 (y cuántos coaches van)"},{"img":"pendientes/sevenlab/05-coaches/sevenlab-05-coaches-05.png","lista":false,"motivo":"foto, nombre, especialidad y qué le apasiona al coach 4 (y cuántos coaches van)"},{"img":"exports/sevenlab/historias/05-coaches/sevenlab-05-coaches-06.png","lista":true,"motivo":""}]},{"nombre":"HYROX","portada":"exports/sevenlab/portadas/sevenlab-06-hyrox.png","historias":[{"img":"exports/sevenlab/historias/06-hyrox/sevenlab-06-hyrox-01.png","lista":true,"motivo":""},{"img":"exports/sevenlab/historias/06-hyrox/sevenlab-06-hyrox-02.png","lista":true,"motivo":""},{"img":"exports/sevenlab/historias/06-hyrox/sevenlab-06-hyrox-03.png","lista":true,"motivo":""},{"img":"pendientes/sevenlab/06-hyrox/sevenlab-06-hyrox-04.png","lista":false,"motivo":"fecha, hora y cupos del próximo simulacro"},{"img":"exports/sevenlab/historias/06-hyrox/sevenlab-06-hyrox-05.png","lista":true,"motivo":""}]},{"nombre":"Equipo","portada":"exports/sevenlab/portadas/sevenlab-07-equipo.png","historias":[{"img":"exports/sevenlab/historias/07-equipo/sevenlab-07-equipo-01.png","lista":true,"motivo":""},{"img":"exports/sevenlab/historias/07-equipo/sevenlab-07-equipo-02.png","lista":true,"motivo":""},{"img":"pendientes/sevenlab/07-equipo/sevenlab-07-equipo-03.png","lista":false,"motivo":"porcentaje de beneficio para miembros de SevenLab en Seven Move y sus condiciones"},{"img":"exports/sevenlab/historias/07-equipo/sevenlab-07-equipo-04.png","lista":true,"motivo":""}]},{"nombre":"FAQ","portada":"exports/sevenlab/portadas/sevenlab-08-faq.png","historias":[{"img":"exports/sevenlab/historias/08-faq/sevenlab-08-faq-01.png","lista":true,"motivo":""},{"img":"exports/sevenlab/historias/08-faq/sevenlab-08-faq-02.png","lista":true,"motivo":""},{"img":"pendientes/sevenlab/08-faq/sevenlab-08-faq-03.png","lista":false,"motivo":"qué hay que llevar a la primera clase"},{"img":"pendientes/sevenlab/08-faq/sevenlab-08-faq-04.png","lista":false,"motivo":"dirección exacta y si hay parqueo"},{"img":"pendientes/sevenlab/08-faq/sevenlab-08-faq-05.png","lista":false,"motivo":"edad mínima para entrenar"},{"img":"exports/sevenlab/historias/08-faq/sevenlab-08-faq-06.png","lista":true,"motivo":""}]}]},{"id":"sevenmove","nombre":"Seven Move","usuario":"sevenmove","logo":"plantillas/marca/logo-sevenmove-blanco.png","logoSobreOscuro":true,"perfil":{"publicaciones":"244","seguidores":"7.144","nombre":"Seven Move | Equipo de entrenamiento CR","bio":["Equipo para CrossFit, HYROX y funcional + fisioterapia","Probalo antes de comprar en el showroom de @sevenlab7, Heredia","Catálogo y precios 👇"],"enlace":"Catálogo y precios · Clase en SevenLab +1"},"destacados":[{"nombre":"Catálogo","portada":"exports/sevenmove/portadas/sevenmove-01-catalogo.png","historias":[{"img":"exports/sevenmove/historias/01-catalogo/sevenmove-01-catalogo-01.png","lista":true,"motivo":""},{"img":"pendientes/sevenmove/01-catalogo/sevenmove-01-catalogo-02.png","lista":false,"motivo":"vigencia del precio de los sandbags y si incluye impuestos"},{"img":"pendientes/sevenmove/01-catalogo/sevenmove-01-catalogo-03.png","lista":false,"motivo":"categoría 1: nombre, foto del producto y precio"},{"img":"pendientes/sevenmove/01-catalogo/sevenmove-01-catalogo-04.png","lista":false,"motivo":"categoría 2: nombre, foto del producto y precio"},{"img":"pendientes/sevenmove/01-catalogo/sevenmove-01-catalogo-05.png","lista":false,"motivo":"categoría 3: nombre, foto del producto y precio"},{"img":"exports/sevenmove/historias/01-catalogo/sevenmove-01-catalogo-06.png","lista":true,"motivo":""}]},{"nombre":"SevenLab","portada":"exports/sevenmove/portadas/sevenmove-02-sevenlab.png","historias":[{"img":"exports/sevenmove/historias/02-sevenlab/sevenmove-02-sevenlab-01.png","lista":true,"motivo":""},{"img":"exports/sevenmove/historias/02-sevenlab/sevenmove-02-sevenlab-02.png","lista":true,"motivo":""},{"img":"exports/sevenmove/historias/02-sevenlab/sevenmove-02-sevenlab-03.png","lista":true,"motivo":""}]},{"nombre":"Guías","portada":"exports/sevenmove/portadas/sevenmove-03-guias.png","historias":[{"img":"exports/sevenmove/historias/03-guias/sevenmove-03-guias-01.png","lista":true,"motivo":""},{"img":"pendientes/sevenmove/03-guias/sevenmove-03-guias-02.png","lista":false,"motivo":"pesos de kettlebell por nivel, revisados por un coach"},{"img":"pendientes/sevenmove/03-guias/sevenmove-03-guias-03.png","lista":false,"motivo":"pesos de sandbag por nivel, revisados por un coach"},{"img":"exports/sevenmove/historias/03-guias/sevenmove-03-guias-04.png","lista":true,"motivo":""}]},{"nombre":"En uso","portada":"exports/sevenmove/portadas/sevenmove-04-en-uso.png","historias":[{"img":"exports/sevenmove/historias/04-en-uso/sevenmove-04-en-uso-01.png","lista":true,"motivo":""},{"img":"pendientes/sevenmove/04-en-uso/sevenmove-04-en-uso-02.png","lista":false,"motivo":"foto del atleta 1 de SevenLab usando el producto, su nombre, el producto y su permiso"},{"img":"pendientes/sevenmove/04-en-uso/sevenmove-04-en-uso-03.png","lista":false,"motivo":"foto del atleta 2 de SevenLab usando el producto, su nombre, el producto y su permiso"},{"img":"pendientes/sevenmove/04-en-uso/sevenmove-04-en-uso-04.png","lista":false,"motivo":"foto del atleta 3 de SevenLab usando el producto, su nombre, el producto y su permiso"},{"img":"exports/sevenmove/historias/04-en-uso/sevenmove-04-en-uso-05.png","lista":true,"motivo":""}]},{"nombre":"Novedades","portada":"exports/sevenmove/portadas/sevenmove-05-novedades.png","historias":[{"img":"exports/sevenmove/historias/05-novedades/sevenmove-05-novedades-01.png","lista":true,"motivo":""},{"img":"pendientes/sevenmove/05-novedades/sevenmove-05-novedades-02.png","lista":false,"motivo":"producto nuevo, foto, precio y unidades disponibles"},{"img":"pendientes/sevenmove/05-novedades/sevenmove-05-novedades-03.png","lista":false,"motivo":"fecha del próximo pedido"},{"img":"exports/sevenmove/historias/05-novedades/sevenmove-05-novedades-04.png","lista":true,"motivo":""}]},{"nombre":"Envíos","portada":"exports/sevenmove/portadas/sevenmove-06-envios.png","historias":[{"img":"exports/sevenmove/historias/06-envios/sevenmove-06-envios-01.png","lista":true,"motivo":""},{"img":"pendientes/sevenmove/06-envios/sevenmove-06-envios-02.png","lista":false,"motivo":"zonas de envío, tiempos de entrega y costo"},{"img":"pendientes/sevenmove/06-envios/sevenmove-06-envios-03.png","lista":false,"motivo":"dirección y horario del showroom para retiro"},{"img":"exports/sevenmove/historias/06-envios/sevenmove-06-envios-04.png","lista":true,"motivo":""}]},{"nombre":"Fisio","portada":"exports/sevenmove/portadas/sevenmove-07-fisio.png","historias":[{"img":"exports/sevenmove/historias/07-fisio/sevenmove-07-fisio-01.png","lista":true,"motivo":""},{"img":"pendientes/sevenmove/07-fisio/sevenmove-07-fisio-02.png","lista":false,"motivo":"servicios de fisioterapia, profesional a cargo y sus credenciales"},{"img":"pendientes/sevenmove/07-fisio/sevenmove-07-fisio-03.png","lista":false,"motivo":"precio de la cita, horario y forma de agendar"},{"img":"exports/sevenmove/historias/07-fisio/sevenmove-07-fisio-04.png","lista":true,"motivo":""}]},{"nombre":"FAQ","portada":"exports/sevenmove/portadas/sevenmove-08-faq.png","historias":[{"img":"exports/sevenmove/historias/08-faq/sevenmove-08-faq-01.png","lista":true,"motivo":""},{"img":"pendientes/sevenmove/08-faq/sevenmove-08-faq-02.png","lista":false,"motivo":"confirmar formas de pago (SINPE o tarjeta)"},{"img":"pendientes/sevenmove/08-faq/sevenmove-08-faq-03.png","lista":false,"motivo":"condiciones de garantía"},{"img":"pendientes/sevenmove/08-faq/sevenmove-08-faq-04.png","lista":false,"motivo":"recomendaciones de cuidado del equipo"},{"img":"exports/sevenmove/historias/08-faq/sevenmove-08-faq-05.png","lista":true,"motivo":""}]}]}];
+const $ = (s) => document.querySelector(s);
+const verPend = $("#verPend");
+let actual = null, idx = 0;
+
+function visibles(d) { return d.historias.filter((h) => h.lista || verPend.checked); }
+
+function pintar() {
+  $("#perfiles").innerHTML = MARCAS.map((m, mi) => `
+    <article class="perfil">
+      <div class="cab">
+        <div class="avatar" style="background:${m.logoSobreOscuro ? "var(--noche)" : "#fff"}"><img src="${m.logo}" alt="${m.nombre}"></div>
+        <div><div class="usuario">${m.usuario}</div><div class="cifras">${m.perfil.publicaciones} publicaciones · ${m.perfil.seguidores} seguidores</div></div>
+      </div>
+      <div class="bio"><b>${m.perfil.nombre}</b>${m.perfil.bio.map((l) => `<div>${l}</div>`).join("")}<div class="link">${m.perfil.enlace}</div></div>
+      <div class="botones"><span>Seguir</span><span>WhatsApp</span></div>
+      <div class="fila-dest">${m.destacados.map((d, di) => `
+        <button class="dest" data-m="${mi}" data-d="${di}">
+          <div class="circ"><img src="${d.portada}" alt=""></div>
+          <small>${d.nombre}</small><span class="cnt">${d.historias.filter((h) => h.lista).length}/${d.historias.length} listas</span>
+        </button>`).join("")}</div>
+    </article>`).join("");
+  $("#todas").innerHTML = MARCAS.map((m, mi) => `<h2>@${m.usuario}</h2>` + m.destacados.map((d, di) => {
+    const hs = d.historias.map((h, hi) => ({ h, hi })).filter(({ h }) => h.lista || verPend.checked);
+    return `<h3>${d.nombre} · ${d.historias.filter((h) => h.lista).length} listas de ${d.historias.length}</h3><div class="grilla">${hs.map(({ h, hi }) => `
+      <button class="miniatura" data-m="${mi}" data-d="${di}" data-h="${hi}" title="${h.lista ? "Lista" : "Pendiente: " + h.motivo}">
+        <img loading="lazy" src="${h.img}" alt=""><span class="chip ${h.lista ? "" : "p"}">${h.lista ? "Lista" : "Pendiente"}</span></button>`).join("") || "<p style='font-size:14px;color:var(--gris)'>Sin piezas listas todavía.</p>"}</div>`;
+  }).join("")).join("");
+}
+
+function abrir(mi, di, hi) {
+  const d = MARCAS[mi].destacados[di];
+  const lista = visibles(d);
+  if (!lista.length) return;
+  actual = { d, lista, marca: MARCAS[mi] };
+  idx = hi == null ? 0 : Math.max(0, lista.indexOf(d.historias[hi]));
+  $("#visor").classList.remove("oculto");
+  mostrar();
+}
+function mostrar() {
+  const { lista, d, marca } = actual;
+  $("#vImg").src = lista[idx].img;
+  $("#vBarras").innerHTML = lista.map((_, i) => `<i class="${i <= idx ? "on" : ""}"></i>`).join("");
+  $("#vTitulo").textContent = `${marca.usuario} · ${d.nombre}`;
+}
+function mover(p) { if (!actual) return; idx += p; if (idx < 0) idx = 0; if (idx >= actual.lista.length) return cerrar(); mostrar(); }
+function cerrar() { $("#visor").classList.add("oculto"); actual = null; }
+
+document.addEventListener("click", (e) => {
+  const b = e.target.closest(".dest, .miniatura");
+  if (b) abrir(+b.dataset.m, +b.dataset.d, b.dataset.h != null ? +b.dataset.h : null);
+});
+$("#vPrev").onclick = () => mover(-1);
+$("#vNext").onclick = () => mover(1);
+$("#vCerrar").onclick = cerrar;
+document.addEventListener("keydown", (e) => { if (!actual) return; if (e.key === "ArrowRight") mover(1); if (e.key === "ArrowLeft") mover(-1); if (e.key === "Escape") cerrar(); });
+verPend.onchange = pintar;
+pintar();
+</script>
+</body>
+</html>

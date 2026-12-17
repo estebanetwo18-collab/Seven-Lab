@@ -1,0 +1,173 @@
+/* Sistema único para SevenLab y Seven Move.
+   Lo que cambia por marca: --acento, logo y contenido. */
+@font-face {
+  font-family: "Inter";
+  src: url("fuentes/Inter.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: block;
+}
+
+:root {
+  --noche: #06222C;
+  --petroleo: #003C4D;
+  --lima: #A1CF5F;
+  --naranja: #E8742A;
+  --naranja-osc: #B5531A; /* naranja legible sobre fondo claro */
+  --claro: #F1F3EE;
+  --blanco: #FFFFFF;
+  --gris-txt: #DCE4E0;    /* texto secundario sobre noche (13:1) */
+  --amarillo-pend: #FFD84D;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #111; }
+body { font-family: "Inter", system-ui, sans-serif; }
+
+.lienzo {
+  width: 1080px; height: 1920px; position: relative; overflow: hidden;
+  background: var(--noche); color: var(--blanco);
+  font-family: "Inter", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.marca-sevenlab  { --acento: var(--lima);    --acento-sobre-claro: var(--petroleo); }
+.marca-sevenmove { --acento: var(--naranja); --acento-sobre-claro: var(--naranja-osc); }
+.tema-claro { background: var(--claro); color: var(--noche); }
+
+/* ---------- portada ---------- */
+.portada { display: flex; align-items: center; justify-content: center; }
+.portada .icono { width: 420px; height: 420px; color: var(--acento); display: flex; align-items: center; justify-content: center; }
+.portada .icono svg { display: block; }
+/* Un detalle de cada ícono va en tono claro. Para volver al ícono de un solo color: --detalle: var(--acento) */
+.lienzo { --detalle: var(--claro); }
+.detalle { stroke: var(--detalle); }
+.tema-claro .detalle { stroke: var(--noche); }
+
+/* ---------- zona segura de historias ---------- */
+.zona { position: absolute; left: 80px; right: 80px; top: 250px; bottom: 340px; }
+.cabecera {
+  position: absolute; top: 24px; left: 0; right: 0; height: 116px;
+  display: flex; align-items: center; justify-content: space-between; z-index: 3;
+}
+.logo { display: flex; align-items: center; border-radius: 999px; }
+.logo img { display: block; }
+.logo-sevenlab { background: var(--claro); padding: 14px 34px; height: 116px; }
+.logo-sevenlab img { height: 88px; }
+.logo-sevenmove { height: 116px; }
+.logo-sevenmove img { height: 96px; }
+.tema-claro .logo-sevenmove { background: var(--noche); padding: 12px 30px; }
+.tema-claro .logo-sevenmove { padding: 14px 34px; }
+.tema-claro .logo-sevenmove img { height: 80px; }
+.etiqueta {
+  font-size: 40px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--acento); text-shadow: 0 2px 18px rgba(6,34,44,.9);
+}
+.tema-claro .etiqueta { color: var(--acento-sobre-claro); }
+
+.cuerpo { position: absolute; left: 0; right: 0; top: 170px; bottom: 0; display: flex; flex-direction: column; }
+.abajo { justify-content: flex-end; }
+.centro { justify-content: center; }
+
+.h1 {
+  font-size: 120px; font-weight: 800; line-height: 1.02; letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.h1.grande { font-size: 140px; }
+.h1.mediano { font-size: 100px; }
+.acc { color: var(--acento); }
+.tema-claro .marca-sevenmove .acc, .tema-claro.marca-sevenmove .acc { color: var(--naranja-osc); }
+.tema-claro.marca-sevenlab .acc {
+  color: var(--noche); background: var(--lima); padding: 0 .12em;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.sub { font-size: 50px; font-weight: 500; line-height: 1.24; color: var(--gris-txt); margin-top: 36px; text-wrap: pretty; }
+.tema-claro .sub { color: #23424C; }
+.nota { font-size: 40px; font-weight: 500; color: var(--gris-txt); margin-top: 28px; }
+.tema-claro .nota { color: #23424C; }
+
+.icono-grande { width: 210px; height: 210px; color: var(--acento); margin-bottom: 64px; display: flex; align-items: center; justify-content: flex-start; }
+.icono-grande svg { display: block; }
+
+/* ---------- foto a sangre ---------- */
+.foto-fondo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.velo {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg,
+    rgba(6,34,44,.9) 0%, rgba(6,34,44,.5) 15%, rgba(6,34,44,0) 28%, rgba(6,34,44,0) 42%,
+    rgba(6,34,44,.88) 66%, #06222C 84%, #06222C 100%);
+}
+/* ---------- foto arriba ---------- */
+.foto-panel { position: absolute; left: 0; right: 0; top: 0; height: 1180px; overflow: hidden; }
+.foto-panel img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.foto-panel::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(6,34,44,.92) 0%, rgba(6,34,44,.55) 16%, rgba(6,34,44,0) 30%, rgba(6,34,44,0) 60%, #06222C 100%);
+}
+
+/* ---------- lista ---------- */
+.lista { list-style: none; margin-top: 80px; display: flex; flex-direction: column; gap: 48px; }
+.lista li { display: flex; align-items: center; gap: 40px; font-size: 68px; font-weight: 650; line-height: 1.12; letter-spacing: -0.015em; }
+.lista .num {
+  flex: 0 0 120px; height: 120px; border-radius: 50%; background: var(--acento); color: var(--noche);
+  display: flex; align-items: center; justify-content: center; font-size: 60px; font-weight: 800;
+}
+.lista.compacta { gap: 22px; margin-top: 48px; }
+.lista.compacta li { font-size: 54px; gap: 30px; }
+.lista.compacta .num { flex-basis: 84px; height: 84px; font-size: 42px; }
+
+/* ---------- dato grande ---------- */
+.dato-etq { font-size: 52px; font-weight: 700; letter-spacing: .02em; }
+.dato-valor { font-size: 230px; font-weight: 850; line-height: .95; letter-spacing: -0.04em; color: var(--acento); white-space: nowrap; margin-top: 18px; }
+.tema-claro .dato-valor { color: var(--acento-sobre-claro); }
+.dato-unidad { font-size: 64px; font-weight: 700; margin-top: 18px; }
+.fila-dato { display: flex; align-items: baseline; gap: 32px; }
+.fila-dato + .fila-dato { margin-top: 40px; }
+.fila-dato .dato-valor { margin-top: 0; }
+.fila-dato .dato-unidad { margin-top: 0; }
+
+/* ---------- tabla ---------- */
+.tabla { margin-top: 56px; border-top: 3px solid rgba(255,255,255,.22); }
+.tabla .fila { display: flex; justify-content: space-between; gap: 32px; padding: 30px 0; border-bottom: 3px solid rgba(255,255,255,.22); font-size: 48px; }
+.tabla .fila .k { font-weight: 700; }
+.tabla .fila .v { text-align: right; color: var(--gris-txt); }
+
+/* ---------- perfil (miembro, coach, atleta, producto) ---------- */
+.perfil-foto { width: 100%; height: 720px; border-radius: 28px; overflow: hidden; background: var(--petroleo); position: relative; }
+.perfil-foto img { width: 100%; height: 100%; object-fit: cover; }
+.perfil-nombre { font-size: 92px; font-weight: 800; line-height: 1.05; margin-top: 48px; letter-spacing: -0.02em; }
+.perfil-meta { font-size: 44px; font-weight: 600; color: var(--acento); margin-top: 16px; }
+.perfil-frase { font-size: 52px; font-weight: 500; line-height: 1.25; margin-top: 36px; color: var(--gris-txt); }
+
+/* ---------- pregunta ---------- */
+.pregunta { font-size: 104px; font-weight: 800; line-height: 1.04; letter-spacing: -0.025em; }
+.respuesta { font-size: 60px; font-weight: 500; line-height: 1.25; margin-top: 56px; }
+.respuesta b { font-weight: 800; }
+
+/* ---------- área del sticker de enlace (700 x 160) ---------- */
+.sticker { position: absolute; left: 110px; width: 700px; height: 160px; top: 1080px; }
+.con-guias .sticker, .pendiente .sticker {
+  border: 4px dashed rgba(255,216,77,.9); border-radius: 24px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 34px; font-weight: 700; color: var(--amarillo-pend); text-align: center; padding: 0 24px;
+}
+
+/* ---------- datos pendientes ---------- */
+.hueco {
+  border: 4px dashed var(--amarillo-pend); color: var(--amarillo-pend); border-radius: 14px;
+  padding: 0 .25em; font-weight: 700; font-style: normal; background: rgba(255,216,77,.08);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.tema-claro .hueco { color: #6B5200; border-color: #B08900; background: rgba(255,216,77,.35); }
+.banda-pendiente {
+  position: absolute; left: 0; right: 0; top: 0; height: 236px; z-index: 9;
+  background: var(--amarillo-pend); color: #1B1B1B; padding: 34px 60px;
+  display: flex; flex-direction: column; justify-content: center; gap: 10px;
+}
+.banda-pendiente b { font-size: 60px; font-weight: 900; letter-spacing: .08em; }
+.banda-pendiente span { font-size: 34px; font-weight: 600; line-height: 1.2; }
+.marca-agua {
+  position: absolute; left: 50%; top: 52%; transform: translate(-50%,-50%) rotate(-28deg);
+  font-size: 190px; font-weight: 900; color: rgba(255,216,77,.16); letter-spacing: .06em;
+  white-space: nowrap; pointer-events: none; z-index: 8;
+}
+/* Sobre foto, la etiqueta va en claro para que se lea */
+.lienzo:has(.foto-fondo, .foto-panel) .etiqueta { color: var(--claro); }

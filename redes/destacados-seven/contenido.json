@@ -1,0 +1,981 @@
+{
+  "_ayuda": [
+    "Este es el único archivo de textos, precios y estados. Después de editarlo, corré: node generar.mjs",
+    "*palabra* = color de acento · \\n = salto de línea · [CONFIRMAR …] = dato que falta (solo en piezas pendientes)",
+    "estado: 'lista' se exporta a exports/; 'pendiente' a pendientes/ con la marca PENDIENTE. Al completar un dato, borrá el [CONFIRMAR], cambiá estado a 'lista' y borrá 'motivo'."
+  ],
+  "marcas": {
+    "sevenlab": {
+      "nombre": "SevenLab",
+      "usuario": "sevenlab7",
+      "logo": "plantillas/marca/logo-sevenlab-color.png",
+      "logoSobreOscuro": false,
+      "perfil": {
+        "publicaciones": "418",
+        "seguidores": "1.922",
+        "nombre": "SevenLab | CrossFit y HYROX en Heredia",
+        "bio": [
+          "Box funcional, CrossFit y HYROX en Lagunilla, Heredia 📍",
+          "De todos para todos: cualquier edad y nivel 💚",
+          "Equipo: @sevenmove",
+          "Agendá tu clase 👇"
+        ],
+        "enlace": "Clase de prueba · Equipo @sevenmove +1"
+      }
+    },
+    "sevenmove": {
+      "nombre": "Seven Move",
+      "usuario": "sevenmove",
+      "logo": "plantillas/marca/logo-sevenmove-blanco.png",
+      "logoSobreOscuro": true,
+      "perfil": {
+        "publicaciones": "244",
+        "seguidores": "7.144",
+        "nombre": "Seven Move | Equipo de entrenamiento CR",
+        "bio": [
+          "Equipo para CrossFit, HYROX y funcional + fisioterapia",
+          "Probalo antes de comprar en el showroom de @sevenlab7, Heredia",
+          "Catálogo y precios 👇"
+        ],
+        "enlace": "Catálogo y precios · Clase en SevenLab +1"
+      }
+    }
+  },
+  "enlaces": {
+    "whatsapp_sevenlab": {
+      "etiqueta": "WhatsApp SevenLab",
+      "tipo": "Enlace",
+      "texto_sticker": "AGENDÁ TU CLASE",
+      "numero": null,
+      "plantilla": "https://wa.me/506[NÚMERO]?text=Hola%2C%20quiero%20agendar%20mi%20clase%20de%20prueba%20en%20SevenLab"
+    },
+    "whatsapp_sevenmove": {
+      "etiqueta": "WhatsApp Seven Move",
+      "tipo": "Enlace",
+      "texto_sticker": "ESCRIBINOS",
+      "numero": null,
+      "plantilla": "https://wa.me/506[NÚMERO]?text=Hola%2C%20quiero%20ver%20el%20cat%C3%A1logo%20con%20precios%20de%20Seven%20Move"
+    },
+    "catalogo": {
+      "etiqueta": "Catálogo Seven Move",
+      "tipo": "Enlace",
+      "texto_sticker": "VER CATÁLOGO",
+      "url": null,
+      "respaldo": "whatsapp_sevenmove"
+    },
+    "ubicacion_sevenlab": {
+      "etiqueta": "Ubicación SevenLab",
+      "tipo": "Ubicación",
+      "texto_sticker": "SevenLab · Lagunilla, Heredia",
+      "url": null,
+      "nota": "Sticker de ubicación de Instagram: buscar el lugar del box. [CONFIRMAR que el lugar exista en Instagram]"
+    }
+  },
+  "destacados": [
+    {
+      "marca": "sevenlab",
+      "orden": 1,
+      "slug": "empeza",
+      "nombre": "Empezá",
+      "icono": "empeza",
+      "historias": [
+        {
+          "estado": "lista",
+          "tipo": "tipografica",
+          "titulo": "¿Primera vez?\n*Empezá por acá.*",
+          "tam": "grande",
+          "n": 1
+        },
+        {
+          "estado": "lista",
+          "tipo": "foto",
+          "foto": {
+            "archivo": "sl-risas.jpg",
+            "posicion": "50% 30%"
+          },
+          "titulo": "De todos\npara *todos.*",
+          "texto": "Cualquier edad y nivel.",
+          "n": 2
+        },
+        {
+          "estado": "lista",
+          "tipo": "lista",
+          "tema": "claro",
+          "titulo": "Así *empezás*",
+          "lista": [
+            "Escribinos por WhatsApp.",
+            "Elegí tu clase.",
+            "Vení a probar."
+          ],
+          "n": 3
+        },
+        {
+          "estado": "lista",
+          "tipo": "cta",
+          "foto": {
+            "archivo": "sl-bicis.jpg",
+            "posicion": "50% 38%"
+          },
+          "titulo": "Agendá tu\n*clase de prueba.*",
+          "sticker": "whatsapp_sevenlab",
+          "n": 4
+        }
+      ]
+    },
+    {
+      "marca": "sevenlab",
+      "orden": 2,
+      "slug": "horarios",
+      "nombre": "Horarios",
+      "icono": "horarios",
+      "historias": [
+        {
+          "estado": "lista",
+          "tipo": "tipografica",
+          "titulo": "¿A qué hora\n*entrenás?*",
+          "tam": "grande",
+          "n": 1
+        },
+        {
+          "estado": "pendiente",
+          "motivo": "horario de lunes a viernes y fecha desde la que rige",
+          "tipo": "tabla",
+          "titulo": "Lunes a *viernes*",
+          "filas": [
+            [
+              "Mañana",
+              "[CONFIRMAR horas]"
+            ],
+            [
+              "Mediodía",
+              "[CONFIRMAR horas]"
+            ],
+            [
+              "Tarde y noche",
+              "[CONFIRMAR horas]"
+            ]
+          ],
+          "nota": "Vigente desde [CONFIRMAR fecha]",
+          "n": 2
+        },
+        {
+          "estado": "pendiente",
+          "motivo": "horario de sábado, domingo y feriados, y fecha desde la que rige",
+          "tipo": "tabla",
+          "titulo": "Sábado, domingo\ny *feriados*",
+          "filas": [
+            [
+              "Sábado",
+              "[CONFIRMAR horas]"
+            ],
+            [
+              "Domingo",
+              "[CONFIRMAR horas]"
+            ],
+            [
+              "Feriados",
+              "[CONFIRMAR horas]"
+            ]
+          ],
+          "nota": "Vigente desde [CONFIRMAR fecha]",
+          "n": 3
+        },
+        {
+          "estado": "lista",
+          "tipo": "cta",
+          "titulo": "¿Ya tenés\ntu hora?",
+          "texto": "Agendá tu clase de prueba.",
+          "sticker": "whatsapp_sevenlab",
+          "n": 4
+        }
+      ]
+    },
+    {
+      "marca": "sevenlab",
+      "orden": 3,
+      "slug": "planes",
+      "nombre": "Planes",
+      "icono": "planes",
+      "historias": [
+        {
+          "estado": "lista",
+          "tipo": "tipografica",
+          "titulo": "Encontrá\n*tu plan.*",
+          "tam": "grande",
+          "n": 1
+        },
+        {
+          "estado": "pendiente",
+          "motivo": "vigencia del precio del plan Ilimitado y qué incluye",
+          "tipo": "dato",
+          "etiqueta": "Ilimitado",
+          "valor": "₡42.500",
+          "unidad": "al mes",
+          "nota": "Incluye: [CONFIRMAR qué incluye] · Vigente desde [CONFIRMAR fecha]",
+          "n": 2
+        },
+        {
+          "estado": "pendiente",
+          "motivo": "nombres, precios y condiciones de los otros planes",
+          "tipo": "tabla",
+          "titulo": "Otros *planes*",
+          "filas": [
+            [
+              "[CONFIRMAR plan]",
+              "[CONFIRMAR precio]"
+            ],
+            [
+              "[CONFIRMAR plan]",
+              "[CONFIRMAR precio]"
+            ],
+            [
+              "[CONFIRMAR plan]",
+              "[CONFIRMAR precio]"
+            ]
+          ],
+          "n": 3
+        },
+        {
+          "estado": "lista",
+          "tipo": "cta",
+          "titulo": "¿No sabés cuál\nte sirve?\n*Escribinos.*",
+          "sticker": "whatsapp_sevenlab",
+          "n": 4
+        }
+      ]
+    },
+    {
+      "marca": "sevenlab",
+      "orden": 4,
+      "slug": "comunidad",
+      "nombre": "Comunidad",
+      "icono": "comunidad",
+      "historias": [
+        {
+          "estado": "lista",
+          "tipo": "foto-arriba",
+          "foto": {
+            "archivo": "sl-circulo.jpg",
+            "posicion": "55% 50%"
+          },
+          "titulo": "Esto también\nes *SevenLab.*",
+          "n": 1
+        },
+        {
+          "estado": "pendiente",
+          "motivo": "foto, nombre, tiempo en el box, frase textual y permiso firmado del miembro 1",
+          "tipo": "perfil",
+          "nombre": "[CONFIRMAR nombre]",
+          "meta": "[CONFIRMAR tiempo en el box]",
+          "frase": "«[CONFIRMAR frase textual]»",
+          "n": 2
+        },
+        {
+          "estado": "pendiente",
+          "motivo": "foto, nombre, tiempo en el box, frase textual y permiso firmado del miembro 2",
+          "tipo": "perfil",
+          "nombre": "[CONFIRMAR nombre]",
+          "meta": "[CONFIRMAR tiempo en el box]",
+          "frase": "«[CONFIRMAR frase textual]»",
+          "n": 3
+        },
+        {
+          "estado": "pendiente",
+          "motivo": "foto, nombre, tiempo en el box, frase textual y permiso firmado del miembro 3",
+          "tipo": "perfil",
+          "nombre": "[CONFIRMAR nombre]",
+          "meta": "[CONFIRMAR tiempo en el box]",
+          "frase": "«[CONFIRMAR frase textual]»",
+          "n": 4
+        },
+        {
+          "estado": "lista",
+          "tipo": "cta",
+          "titulo": "Tu lugar también\nestá *acá.*",
+          "texto": "Agendá tu clase.",
+          "sticker": "whatsapp_sevenlab",
+          "n": 5
+        }
+      ]
+    },
+    {
+      "marca": "sevenlab",
+      "orden": 5,
+      "slug": "coaches",
+      "nombre": "Coaches",
+      "icono": "coaches",
+      "historias": [
+        {
+          "estado": "lista",
+          "tipo": "foto-arriba",
+          "foto": {
+            "archivo": "sl-coaches.jpg",
+            "posicion": "60% 40%"
+          },
+          "titulo": "Ellos\n*te reciben.*",
+          "tam": "grande",
+          "n": 1
+        },
+        {
+          "estado": "pendiente",
+          "motivo": "foto, nombre, especialidad y qué le apasiona al coach 1 (y cuántos coaches van)",
+          "tipo": "perfil",
+          "nombre": "[CONFIRMAR nombre]",
+          "meta": "[CONFIRMAR especialidad]",
+          "frase": "Le apasiona: [CONFIRMAR]",
+          "n": 2
+        },
+        {
+          "estado": "pendiente",
+          "motivo": "foto, nombre, especialidad y qué le apasiona al coach 2 (y cuántos coaches van)",
+          "tipo": "perfil",
+          "nombre": "[CONFIRMAR nombre]",
+          "meta": "[CONFIRMAR especialidad]",
+          "frase": "Le apasiona: [CONFIRMAR]",
+          "n": 3
+        },
+        {
+          "estado": "pendiente",
+          "motivo": "foto, nombre, especialidad y qué le apasiona al coach 3 (y cuántos coaches van)",
+          "tipo": "perfil",
+          "nombre": "[CONFIRMAR nombre]",
+          "meta": "[CONFIRMAR especialidad]",
+          "frase": "Le apasiona: [CONFIRMAR]",
+          "n": 4
+        },
+        {
+          "estado": "pendiente",
+          "motivo": "foto, nombre, especialidad y qué le apasiona al coach 4 (y cuántos coaches van)",
+          "tipo": "perfil",
+          "nombre": "[CONFIRMAR nombre]",
+          "meta": "[CONFIRMAR especialidad]",
+          "frase": "Le apasiona: [CONFIRMAR]",
+          "n": 5
+        },
+        {
+          "estado": "lista",
+          "tipo": "cta",
+          "titulo": "Conocelos\n*en clase.*",
+          "tam": "grande",
+          "sticker": "whatsapp_sevenlab",
+          "n": 6
+        }
+      ]
+    },
+    {
+      "marca": "sevenlab",
+      "orden": 6,
+      "slug": "hyrox",
+      "nombre": "HYROX",
+      "icono": "hyrox",
+      "historias": [
+        {
+          "estado": "lista",
+          "tipo": "foto",
+          "foto": {
+            "archivo": "sl-trineo.jpg",
+            "posicion": "40% 50%"
+          },
+          "titulo": "¿Tu primer HYROX?\n*Preparate acá.*",
+          "n": 1
+        },
+        {
+          "estado": "lista",
+          "tipo": "dato",
+          "datos": [
+            {
+              "valor": "8 km",
+              "unidad": "de carrera"
+            },
+            {
+              "valor": "8",
+              "unidad": "estaciones"
+            }
+          ],
+          "texto": "Una carrera por cada estación.",
+          "n": 2
+        },
+        {
+          "estado": "lista",
+          "tipo": "lista",
+          "tema": "claro",
+          "titulo": "Las *8 estaciones*",
+          "tam": "mediano",
+          "lista": [
+            "SkiErg",
+            "Sled push",
+            "Sled pull",
+            "Burpee broad jumps",
+            "Remo",
+            "Farmers carry",
+            "Sandbag lunges",
+            "Wall balls"
+          ],
+          "n": 3
+        },
+        {
+          "estado": "pendiente",
+          "motivo": "fecha, hora y cupos del próximo simulacro",
+          "tipo": "tabla",
+          "titulo": "Próximo\n*simulacro*",
+          "filas": [
+            [
+              "Fecha",
+              "[CONFIRMAR]"
+            ],
+            [
+              "Hora",
+              "[CONFIRMAR]"
+            ],
+            [
+              "Cupos",
+              "[CONFIRMAR]"
+            ]
+          ],
+          "n": 4
+        },
+        {
+          "estado": "lista",
+          "tipo": "cta",
+          "titulo": "Entrená HYROX\n*con nosotros.*",
+          "sticker": "whatsapp_sevenlab",
+          "n": 5
+        }
+      ]
+    },
+    {
+      "marca": "sevenlab",
+      "orden": 7,
+      "slug": "equipo",
+      "nombre": "Equipo",
+      "icono": "equipo",
+      "historias": [
+        {
+          "estado": "lista",
+          "tipo": "foto-arriba",
+          "foto": {
+            "archivo": "sl-mancuernas.jpg",
+            "posicion": "50% 30%"
+          },
+          "titulo": "Lo usás en clase.\n*Llevátelo a casa.*",
+          "n": 1
+        },
+        {
+          "estado": "lista",
+          "tipo": "foto",
+          "foto": {
+            "archivo": "sm-disco-logo.jpg",
+            "posicion": "50% 40%"
+          },
+          "titulo": "Seven Move es el equipo de la *familia Seven.*",
+          "tam": "mediano",
+          "n": 2
+        },
+        {
+          "estado": "pendiente",
+          "motivo": "porcentaje de beneficio para miembros de SevenLab en Seven Move y sus condiciones",
+          "tipo": "dato",
+          "etiqueta": "Beneficio para miembros",
+          "valor": "[X]%",
+          "unidad": "en equipo Seven Move",
+          "nota": "[CONFIRMAR condiciones]",
+          "n": 3
+        },
+        {
+          "estado": "lista",
+          "tipo": "cta",
+          "titulo": "Mirá el\n*catálogo.*",
+          "tam": "grande",
+          "sticker": "catalogo",
+          "n": 4
+        }
+      ]
+    },
+    {
+      "marca": "sevenlab",
+      "orden": 8,
+      "slug": "faq",
+      "nombre": "FAQ",
+      "icono": "faq",
+      "historias": [
+        {
+          "estado": "lista",
+          "tipo": "tipografica",
+          "titulo": "Lo que todos preguntan\n*antes de venir.*",
+          "n": 1
+        },
+        {
+          "estado": "lista",
+          "tipo": "pregunta",
+          "tema": "claro",
+          "pregunta": "¿Necesito\nexperiencia?",
+          "respuesta": "*No.* Cada ejercicio se adapta a tu nivel.",
+          "n": 2
+        },
+        {
+          "estado": "pendiente",
+          "motivo": "qué hay que llevar a la primera clase",
+          "tipo": "pregunta",
+          "pregunta": "¿Qué llevo?",
+          "respuesta": "[CONFIRMAR qué llevar]",
+          "n": 3
+        },
+        {
+          "estado": "pendiente",
+          "motivo": "dirección exacta y si hay parqueo",
+          "tipo": "pregunta",
+          "tema": "claro",
+          "pregunta": "¿Dónde están?\n¿Hay parqueo?",
+          "respuesta": "Lagunilla, Heredia.\n[CONFIRMAR dirección exacta]\n[CONFIRMAR parqueo]",
+          "sticker": "ubicacion_sevenlab",
+          "n": 4
+        },
+        {
+          "estado": "pendiente",
+          "motivo": "edad mínima para entrenar",
+          "tipo": "pregunta",
+          "pregunta": "¿Desde qué edad?",
+          "respuesta": "[CONFIRMAR edad mínima]",
+          "n": 5
+        },
+        {
+          "estado": "lista",
+          "tipo": "cta",
+          "titulo": "¿Otra duda?\n*Escribinos.*",
+          "tam": "grande",
+          "sticker": "whatsapp_sevenlab",
+          "n": 6
+        }
+      ]
+    },
+    {
+      "marca": "sevenmove",
+      "orden": 1,
+      "slug": "catalogo",
+      "nombre": "Catálogo",
+      "icono": "catalogo",
+      "historias": [
+        {
+          "estado": "lista",
+          "tipo": "foto",
+          "foto": {
+            "archivo": "sm-discos.jpg",
+            "posicion": "50% 45%"
+          },
+          "titulo": "Equipo para entrenar *en serio.*",
+          "texto": "En casa o en tu box.",
+          "n": 1
+        },
+        {
+          "estado": "pendiente",
+          "motivo": "vigencia del precio de los sandbags y si incluye impuestos",
+          "tipo": "dato",
+          "etiqueta": "Sandbags",
+          "valor": "US$135 a US$210",
+          "nota": "[CONFIRMAR vigencia e impuestos]",
+          "n": 2
+        },
+        {
+          "estado": "pendiente",
+          "motivo": "categoría 1: nombre, foto del producto y precio",
+          "tipo": "perfil",
+          "nombre": "[CONFIRMAR categoría]",
+          "meta": "Desde [CONFIRMAR precio]",
+          "n": 3
+        },
+        {
+          "estado": "pendiente",
+          "motivo": "categoría 2: nombre, foto del producto y precio",
+          "tipo": "perfil",
+          "nombre": "[CONFIRMAR categoría]",
+          "meta": "Desde [CONFIRMAR precio]",
+          "n": 4
+        },
+        {
+          "estado": "pendiente",
+          "motivo": "categoría 3: nombre, foto del producto y precio",
+          "tipo": "perfil",
+          "nombre": "[CONFIRMAR categoría]",
+          "meta": "Desde [CONFIRMAR precio]",
+          "n": 5
+        },
+        {
+          "estado": "lista",
+          "tipo": "cta",
+          "titulo": "Pedí el catálogo\n*con precios.*",
+          "sticker": "catalogo",
+          "n": 6
+        }
+      ]
+    },
+    {
+      "marca": "sevenmove",
+      "orden": 2,
+      "slug": "sevenlab",
+      "nombre": "SevenLab",
+      "icono": "sevenlab",
+      "historias": [
+        {
+          "estado": "lista",
+          "tipo": "tipografica",
+          "titulo": "Probalo\n*antes de comprarlo.*",
+          "tam": "grande",
+          "n": 1
+        },
+        {
+          "estado": "lista",
+          "tipo": "foto",
+          "foto": {
+            "archivo": "sl-gusano.jpg",
+            "posicion": "50% 50%"
+          },
+          "titulo": "Usá el equipo en una *clase real.*",
+          "texto": "En @sevenlab7, Lagunilla, Heredia.",
+          "n": 2
+        },
+        {
+          "estado": "lista",
+          "tipo": "cta",
+          "titulo": "Agendá tu\n*clase de prueba.*",
+          "sticker": "whatsapp_sevenlab",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "marca": "sevenmove",
+      "orden": 3,
+      "slug": "guias",
+      "nombre": "Guías",
+      "icono": "guias",
+      "historias": [
+        {
+          "estado": "lista",
+          "tipo": "tipografica",
+          "titulo": "¿Cuál te sirve\n*a vos?*",
+          "tam": "grande",
+          "n": 1
+        },
+        {
+          "estado": "pendiente",
+          "motivo": "pesos de kettlebell por nivel, revisados por un coach",
+          "tipo": "tabla",
+          "titulo": "Qué *kettlebell* elegir",
+          "filas": [
+            [
+              "Principiante",
+              "[CONFIRMAR peso]"
+            ],
+            [
+              "Intermedio",
+              "[CONFIRMAR peso]"
+            ],
+            [
+              "Avanzado",
+              "[CONFIRMAR peso]"
+            ]
+          ],
+          "n": 2
+        },
+        {
+          "estado": "pendiente",
+          "motivo": "pesos de sandbag por nivel, revisados por un coach",
+          "tipo": "tabla",
+          "titulo": "Qué *sandbag* elegir",
+          "filas": [
+            [
+              "Principiante",
+              "[CONFIRMAR peso]"
+            ],
+            [
+              "Intermedio",
+              "[CONFIRMAR peso]"
+            ],
+            [
+              "Avanzado",
+              "[CONFIRMAR peso]"
+            ]
+          ],
+          "n": 3
+        },
+        {
+          "estado": "lista",
+          "tipo": "cta",
+          "titulo": "Contanos tu nivel y\n*te ayudamos a elegir.*",
+          "tam": "mediano",
+          "sticker": "whatsapp_sevenmove",
+          "n": 4
+        }
+      ]
+    },
+    {
+      "marca": "sevenmove",
+      "orden": 4,
+      "slug": "en-uso",
+      "nombre": "En uso",
+      "icono": "en-uso",
+      "historias": [
+        {
+          "estado": "lista",
+          "tipo": "foto",
+          "foto": {
+            "archivo": "sl-levantamiento.jpg",
+            "posicion": "50% 40%"
+          },
+          "titulo": "El equipo se entiende\n*cuando se usa.*",
+          "tam": "mediano",
+          "n": 1
+        },
+        {
+          "estado": "pendiente",
+          "motivo": "foto del atleta 1 de SevenLab usando el producto, su nombre, el producto y su permiso",
+          "tipo": "perfil",
+          "nombre": "[CONFIRMAR atleta]",
+          "meta": "Usa: [CONFIRMAR producto]",
+          "n": 2
+        },
+        {
+          "estado": "pendiente",
+          "motivo": "foto del atleta 2 de SevenLab usando el producto, su nombre, el producto y su permiso",
+          "tipo": "perfil",
+          "nombre": "[CONFIRMAR atleta]",
+          "meta": "Usa: [CONFIRMAR producto]",
+          "n": 3
+        },
+        {
+          "estado": "pendiente",
+          "motivo": "foto del atleta 3 de SevenLab usando el producto, su nombre, el producto y su permiso",
+          "tipo": "perfil",
+          "nombre": "[CONFIRMAR atleta]",
+          "meta": "Usa: [CONFIRMAR producto]",
+          "n": 4
+        },
+        {
+          "estado": "lista",
+          "tipo": "cta",
+          "titulo": "¿Lo querés probar?\n*Vení a SevenLab.*",
+          "sticker": "whatsapp_sevenlab",
+          "n": 5
+        }
+      ]
+    },
+    {
+      "marca": "sevenmove",
+      "orden": 5,
+      "slug": "novedades",
+      "nombre": "Novedades",
+      "icono": "novedades",
+      "historias": [
+        {
+          "estado": "lista",
+          "tipo": "tipografica",
+          "titulo": "Lo que\n*acaba de llegar.*",
+          "tam": "grande",
+          "n": 1
+        },
+        {
+          "estado": "pendiente",
+          "motivo": "producto nuevo, foto, precio y unidades disponibles",
+          "tipo": "perfil",
+          "nombre": "[CONFIRMAR producto]",
+          "meta": "[CONFIRMAR precio] · Quedan [CONFIRMAR unidades]",
+          "n": 2
+        },
+        {
+          "estado": "pendiente",
+          "motivo": "fecha del próximo pedido",
+          "tipo": "dato",
+          "etiqueta": "Próximo pedido",
+          "valor": "[CONFIRMAR fecha]",
+          "n": 3
+        },
+        {
+          "estado": "lista",
+          "tipo": "cta",
+          "titulo": "Apartá\n*el tuyo.*",
+          "tam": "grande",
+          "sticker": "whatsapp_sevenmove",
+          "n": 4
+        }
+      ]
+    },
+    {
+      "marca": "sevenmove",
+      "orden": 6,
+      "slug": "envios",
+      "nombre": "Envíos",
+      "icono": "envios",
+      "historias": [
+        {
+          "estado": "lista",
+          "tipo": "tipografica",
+          "titulo": "¿Cómo\n*te llega?*",
+          "tam": "grande",
+          "n": 1
+        },
+        {
+          "estado": "pendiente",
+          "motivo": "zonas de envío, tiempos de entrega y costo",
+          "tipo": "tabla",
+          "titulo": "*Envíos*",
+          "filas": [
+            [
+              "Zona",
+              "[CONFIRMAR]"
+            ],
+            [
+              "Tiempo",
+              "[CONFIRMAR]"
+            ],
+            [
+              "Costo",
+              "[CONFIRMAR]"
+            ]
+          ],
+          "n": 2
+        },
+        {
+          "estado": "pendiente",
+          "motivo": "dirección y horario del showroom para retiro",
+          "tipo": "tabla",
+          "titulo": "Retiro en el\n*showroom*",
+          "filas": [
+            [
+              "Dirección",
+              "[CONFIRMAR]"
+            ],
+            [
+              "Horario",
+              "[CONFIRMAR]"
+            ]
+          ],
+          "n": 3
+        },
+        {
+          "estado": "lista",
+          "tipo": "cta",
+          "titulo": "Coordiná\n*tu envío.*",
+          "tam": "grande",
+          "sticker": "whatsapp_sevenmove",
+          "n": 4
+        }
+      ]
+    },
+    {
+      "marca": "sevenmove",
+      "orden": 7,
+      "slug": "fisio",
+      "nombre": "Fisio",
+      "icono": "fisio",
+      "historias": [
+        {
+          "estado": "lista",
+          "tipo": "tipografica",
+          "titulo": "Entrenar también\n*es cuidarte.*",
+          "tam": "grande",
+          "n": 1
+        },
+        {
+          "estado": "pendiente",
+          "motivo": "servicios de fisioterapia, profesional a cargo y sus credenciales",
+          "tipo": "tabla",
+          "titulo": "*Fisioterapia*",
+          "filas": [
+            [
+              "Servicios",
+              "[CONFIRMAR]"
+            ],
+            [
+              "Profesional",
+              "[CONFIRMAR nombre]"
+            ],
+            [
+              "Credenciales",
+              "[CONFIRMAR]"
+            ]
+          ],
+          "n": 2
+        },
+        {
+          "estado": "pendiente",
+          "motivo": "precio de la cita, horario y forma de agendar",
+          "tipo": "tabla",
+          "titulo": "Tu *cita*",
+          "filas": [
+            [
+              "Precio",
+              "[CONFIRMAR]"
+            ],
+            [
+              "Horario",
+              "[CONFIRMAR]"
+            ],
+            [
+              "Cómo agendar",
+              "[CONFIRMAR]"
+            ]
+          ],
+          "n": 3
+        },
+        {
+          "estado": "lista",
+          "tipo": "cta",
+          "titulo": "Agendá\n*tu cita.*",
+          "tam": "grande",
+          "sticker": "whatsapp_sevenmove",
+          "n": 4
+        }
+      ]
+    },
+    {
+      "marca": "sevenmove",
+      "orden": 8,
+      "slug": "faq",
+      "nombre": "FAQ",
+      "icono": "faq",
+      "historias": [
+        {
+          "estado": "lista",
+          "tipo": "tipografica",
+          "titulo": "Antes de comprar,\n*leé esto.*",
+          "tam": "grande",
+          "n": 1
+        },
+        {
+          "estado": "pendiente",
+          "motivo": "confirmar formas de pago (SINPE o tarjeta)",
+          "tipo": "pregunta",
+          "tema": "claro",
+          "pregunta": "¿Cómo pago?",
+          "respuesta": "SINPE o tarjeta. [CONFIRMAR]",
+          "n": 2
+        },
+        {
+          "estado": "pendiente",
+          "motivo": "condiciones de garantía",
+          "tipo": "pregunta",
+          "pregunta": "¿Tiene garantía?",
+          "respuesta": "[CONFIRMAR garantía]",
+          "n": 3
+        },
+        {
+          "estado": "pendiente",
+          "motivo": "recomendaciones de cuidado del equipo",
+          "tipo": "pregunta",
+          "tema": "claro",
+          "pregunta": "¿Cómo cuido\nel equipo?",
+          "respuesta": "[CONFIRMAR cuidados]",
+          "n": 4
+        },
+        {
+          "estado": "lista",
+          "tipo": "cta",
+          "titulo": "¿Otra duda?\n*Escribinos.*",
+          "tam": "grande",
+          "sticker": "whatsapp_sevenmove",
+          "n": 5
+        }
+      ]
+    }
+  ]
+}
