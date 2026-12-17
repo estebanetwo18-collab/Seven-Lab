@@ -36,6 +36,8 @@ CLIPS = [
     ("Power Clean", "IMG_7442", 1.9, 4.4),
     ("Squat Clean", "IMG_7445", 5.1, 7.9),
     ("Shoulder Press", "IMG_7454", 4.6, 7.3),   # arranca con la barra en los hombros
+    ("Push Press", "IMG_7448", 4.2, 6.8),       # arranca con la barra en los hombros
+    ("Push Jerk", "IMG_7456", 5.0, 7.6),        # arranca con la barra en los hombros
     ("Split Jerk", "IMG_7450", 2.0, 5.0),       # arranca con la barra en los hombros
 ]
 CIERRE = 3.2
@@ -87,56 +89,107 @@ def degradado_sup():
     return im
 
 
-def capa_nombre(nombre, idx, total):
-    im = Image.new("RGBA", (W, 260), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
+# ---------------------------------------------------------------- animación tipo CapCut
+# Cada texto entra con "pop": escala de 40 % a 100 % con rebote (ease-out-back) y sale con un pop corto.
+def _bbox(im):
+    bb = im.getbbox()
+    return bb if bb else (0, 0, 1, 1)
+
+
+def ease_back(x, c=2.2):
+    x = min(max(x, 0.0), 1.0) - 1
+    return 1 + (c + 1) * x ** 3 + c * x ** 2
+
+
+def pop_frames(capas, dur, alto, carpeta, salida=True, deriva=0.0):
+    """capas: lista de (imagen RGBA de W x alto, segundo de entrada). Escribe un PNG por fotograma."""
+    os.makedirs(carpeta, exist_ok=True)
+    for f in glob.glob(f"{carpeta}/*.png"):
+        os.remove(f)
+    piezas = []
+    for im, t_in in capas:
+        bb = _bbox(im)
+        piezas.append((im.crop(bb), bb, t_in))
+    n = int(round(dur * FPS))
+    for k in range(n):
+        t = k / FPS
+        lienzo = Image.new("RGBA", (W, alto), (0, 0, 0, 0))
+        for pieza, (x0, y0, x1, y1), t_in in piezas:
+            loc = t - t_in
+            if loc < 0:
+                continue
+            esc = (0.4 + 0.6 * ease_back(loc / 0.24)) * (1 + deriva * loc)
+            alfa = min(1.0, loc / 0.06)
+            if salida and t > dur - 0.12:
+                q = max(0.0, (dur - t) / 0.12)
+                esc *= 0.7 + 0.3 * q
+                alfa *= q
+            if alfa <= 0:
+                continue
+            w, h = max(1, round(pieza.width * esc)), max(1, round(pieza.height * esc))
+            pz = pieza.resize((w, h), Image.BICUBIC)
+            if alfa < 1:
+                pz.putalpha(pz.split()[3].point(lambda v: int(v * alfa)))
+            cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+            lienzo.alpha_composite(pz, (round(cx - w / 2), round(cy - h / 2)))
+        lienzo.save(f"{carpeta}/{k:04d}.png")
+
+
+def con_contorno(alto, dibujar, grosor=7):
+    """texto con contorno y sombra azul oscuro, como los títulos de CapCut."""
+    base = Image.new("RGBA", (W, alto), (0, 0, 0, 0))
+    mask = Image.new("L", (W, alto), 0)
+    dibujar(ImageDraw.Draw(mask), 255)
+    borde = mask.filter(ImageFilter.MaxFilter(grosor * 2 + 1))
+    sombra = borde.filter(ImageFilter.GaussianBlur(14))
+    base.paste(Image.new("RGBA", (W, alto), (6, 16, 28, 150)), (0, 10), sombra)
+    base.paste(Image.new("RGBA", (W, alto), NAVY + (255,)), (0, 0), borde)
+    return base
+
+
+def capas_nombre(nombre, idx):
+    alto = 280
     t = nombre.upper()
-    s = 104
-    while ancho(t, font(F900, s), -2) > W - 220:
+    s = 112
+    while ancho(t, font(F900, s), -2) > W - 200:
         s -= 2
-    f1, f2 = font(F900, s), font(F800, 34)
-    etq = f"MOVIMIENTO {idx:02d}"
-    texto(d, (W / 2, 8), etq, f2, LIMA, tr=6)
-    sombra = Image.new("RGBA", im.size, (0, 0, 0, 0))
-    texto(ImageDraw.Draw(sombra), (W / 2, 62), t, f1, (6, 16, 28, 200), tr=-2)
-    sombra = sombra.filter(ImageFilter.GaussianBlur(10))
-    im = Image.alpha_composite(sombra, im)
-    d = ImageDraw.Draw(im)
-    texto(d, (W / 2, 58), t, f1, BLANCO, tr=-2)
-    # subrayado lima
-    lw = 120
-    d.rounded_rectangle((W / 2 - lw / 2, 58 + s * 1.16, W / 2 + lw / 2, 58 + s * 1.16 + 12), 6, fill=LIMA)
-    return im
+    f1 = font(F900, s)
+    # chip lima con el número
+    chip = Image.new("RGBA", (W, alto), (0, 0, 0, 0))
+    dc = ImageDraw.Draw(chip)
+    f2 = font(F900, 40)
+    num = f"{idx:02d}"
+    cw = ancho(num, f2) + 44
+    dc.rounded_rectangle((W / 2 - cw / 2, 6, W / 2 + cw / 2, 66), 14, fill=LIMA)
+    texto(dc, (W / 2, 12), num, f2, NAVY)
+    # nombre blanco con contorno
+    nom = con_contorno(alto, lambda d, c: texto(d, (W / 2, 92), t, f1, c, tr=-2))
+    texto(ImageDraw.Draw(nom), (W / 2, 92), t, f1, BLANCO, tr=-2)
+    return [(chip, 0.0), (nom, 0.06)]
 
 
-def capa_gancho():
-    im = Image.new("RGBA", (W, 520), (0, 0, 0, 0))
-    sombra = Image.new("RGBA", im.size, (0, 0, 0, 0))
+def capas_gancho():
+    alto = 560
     f1 = font(F900, 112)
-    for dd, fill in ((ImageDraw.Draw(sombra), (6, 16, 28, 210)), (None, None)):
-        pass
-    ds = ImageDraw.Draw(sombra)
-    texto(ds, (W / 2, 24), "MOVIMIENTOS", f1, (6, 16, 28, 210), tr=-3)
-    texto(ds, (W / 2, 146), "DEL BOX", f1, (6, 16, 28, 210), tr=-3)
-    sombra = sombra.filter(ImageFilter.GaussianBlur(12))
-    im = Image.alpha_composite(im, sombra)
-    d = ImageDraw.Draw(im)
-    texto(d, (W / 2, 20), "MOVIMIENTOS", f1, BLANCO, tr=-3)
-    texto(d, (W / 2, 142), "DEL BOX", f1, LIMA, tr=-3)
-    # banda "¿CUÁL ES TU FAVORITO?"
-    f2 = font(F900, 56)
+    l1 = con_contorno(alto, lambda d, c: texto(d, (W / 2, 20), "MOVIMIENTOS", f1, c, tr=-3))
+    texto(ImageDraw.Draw(l1), (W / 2, 20), "MOVIMIENTOS", f1, BLANCO, tr=-3)
+    l2 = con_contorno(alto, lambda d, c: texto(d, (W / 2, 142), "DEL BOX", f1, c, tr=-3))
+    texto(ImageDraw.Draw(l2), (W / 2, 142), "DEL BOX", f1, LIMA, tr=-3)
+    l3 = Image.new("RGBA", (W, alto), (0, 0, 0, 0))
+    d = ImageDraw.Draw(l3)
+    f2 = font(F900, 58)
     t = "¿CUÁL ES TU FAVORITO?"
     bw = ancho(t, f2, 1) + 80
     x0, y0 = W / 2 - bw / 2, 300
-    d.rounded_rectangle((x0, y0, x0 + bw, y0 + 96), 18, fill=NAVY + (235,))
-    texto(d, (W / 2, y0 + 16), t, f2, BLANCO, tr=1)
-    return im
+    d.rounded_rectangle((x0, y0, x0 + bw, y0 + 100), 20, fill=LIMA)
+    texto(d, (W / 2, y0 + 17), t, f2, NAVY, tr=1)
+    # entra al ritmo de la voz: "Movimientos del box." (0.1 s) · "¿Cuál es tu favorito?" (1.7 s)
+    return [(l1, 0.10), (l2, 0.40), (l3, 1.70)]
 
 
 def fondo_cierre():
     im = Image.new("RGBA", (W, H), NAVY + (255,))
     im.alpha_composite(patron(0.07))
-    # viñeta suave
     v = Image.new("L", (W, H), 0)
     ImageDraw.Draw(v).ellipse((-300, 200, W + 300, H - 200), fill=255)
     v = v.filter(ImageFilter.GaussianBlur(220))
@@ -156,67 +209,50 @@ def capa_logo(w=520, y=560):
     return im
 
 
-def capa_cierre_texto():
-    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    f1 = font(F900, 104)
-    texto(d, (W / 2, 930), "AGENDÁ TU", f1, BLANCO, tr=-2)
-    texto(d, (W / 2, 1046), "CLASE DE PRUEBA", f1, LIMA, tr=-2)
-    return im
-
-
-def capa_boton():
-    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    f = font(F900, 58)
-    t = "WhatsApp en bio"
-    bw, bh = ancho(t, f) + 140, 136
-    x0, y0 = W / 2 - bw / 2, 1240
-    d.rounded_rectangle((x0, y0, x0 + bw, y0 + bh), bh / 2, fill=LIMA)
-    texto(d, (W / 2, y0 + 30), t, f, NAVY)
-    return im
+def capas_cierre(con_texto):
+    """cierre: solo el logo de SevenLab, centrado, entra con pop y queda con un zoom lento."""
+    w = 600
+    lg = Image.open(f"{D}/marca/logo_sevenlab_blanco.png").convert("RGBA")
+    lg = lg.crop(lg.getbbox())
+    h = round(lg.height * w / lg.width)
+    return [(capa_logo(w=w, y=round(H / 2 - h / 2 - 40)), 0.12)]
 
 
 # ---------------------------------------------------------------- video
+Y_NOMBRE = 228
+
+
 def segmento(i, nombre, toma, a, b, con_texto):
     dur = round(b - a, 3)
     out = f"{TMP}/seg{i:02d}_{'t' if con_texto else 'n'}.mp4"
     ins = ["-ss", str(a), "-t", str(dur), "-i", orig(toma), "-loop", "1", "-t", str(dur), "-i", f"{TMP}/velo.png"]
     fc = f"[0:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS},{GRADO},setsar=1[v0];"
     if con_texto:
-        capa = f"{TMP}/gancho.png" if nombre == "gancho" else f"{TMP}/nombre{i:02d}.png"
-        y0 = 228
-        ins += ["-loop", "1", "-t", str(dur), "-i", capa]
-        fc += "[v0][1:v]overlay=0:0[v1];"
-        fc += "[2:v]format=rgba,fade=in:st=0:d=0.22:alpha=1[t];"
-        fc += f"[v1][t]overlay=x=0:y='{y0}+46*pow(max(0\\,1-t/0.28)\\,2)':eval=frame,format=yuv420p[v]"
+        carpeta = f"{TMP}/anim{i:02d}"
+        if nombre == "gancho":
+            pop_frames(capas_gancho(), dur, 560, carpeta)
+        else:
+            pop_frames(capas_nombre(nombre, i), dur, 280, carpeta)
+        ins += ["-framerate", str(FPS), "-i", f"{carpeta}/%04d.png"]
+        fc += f"[v0][1:v]overlay=0:0[v1];[v1][2:v]overlay=0:{Y_NOMBRE}:eof_action=pass,format=yuv420p[v]"
     else:
         fc += "[v0]format=yuv420p[v]"
     run(["ffmpeg", "-v", "error", "-y", *ins, "-filter_complex", fc, "-map", "[v]", "-map", "0:a?",
          "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-r", str(FPS),
-         "-c:a", "aac", "-ar", "48000", "-ac", "2", "-af", "volume=0.06", "-shortest", out])
+         "-c:a", "aac", "-ar", "48000", "-ac", "2", "-af", "volume=0.06", "-t", str(dur), out])
     return out, dur
 
 
 def cierre(con_texto):
     out = f"{TMP}/cierre_{'t' if con_texto else 'n'}.mp4"
     d = CIERRE
-    ins = ["-loop", "1", "-t", str(d), "-i", f"{TMP}/fondo_cierre.png",
-           "-loop", "1", "-t", str(d), "-i", f"{TMP}/logo.png"]
-    fc = ("[1:v]format=rgba,fade=in:st=0:d=0.3:alpha=1[l];"
-          f"[0:v][l]overlay=0:y='-30*pow(max(0\\,1-t/0.35)\\,2)':eval=frame[b0];")
-    if con_texto:
-        ins += ["-loop", "1", "-t", str(d), "-i", f"{TMP}/cierre_texto.png",
-                "-loop", "1", "-t", str(d), "-i", f"{TMP}/boton.png"]
-        fc += ("[2:v]format=rgba,fade=in:st=0.15:d=0.3:alpha=1[t];"
-               "[b0][t]overlay=0:y='40*pow(max(0\\,1-(t-0.15)/0.35)\\,2)*gte(1\\,0)':eval=frame[b1];"
-               "[3:v]format=rgba,fade=in:st=1.0:d=0.25:alpha=1[k];"
-               "[b1][k]overlay=0:0,format=yuv420p[v]")
-    else:
-        fc += "[b0]format=yuv420p[v]"
-    run(["ffmpeg", "-v", "error", "-y", *ins, "-f", "lavfi", "-t", str(d), "-i", "anullsrc=r=48000:cl=stereo",
-         "-filter_complex", fc, "-map", "[v]", "-map", f"{len(ins)//6}:a",
-         "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-r", str(FPS), "-c:a", "aac", "-shortest", out])
+    carpeta = f"{TMP}/anim_cierre_{'t' if con_texto else 'n'}"
+    pop_frames(capas_cierre(con_texto), d, H, carpeta, salida=False, deriva=0.025)
+    run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-t", str(d), "-i", f"{TMP}/fondo_cierre.png",
+         "-framerate", str(FPS), "-i", f"{carpeta}/%04d.png",
+         "-f", "lavfi", "-t", str(d), "-i", "anullsrc=r=48000:cl=stereo",
+         "-filter_complex", "[0:v][1:v]overlay=0:0:eof_action=repeat,format=yuv420p[v]", "-map", "[v]", "-map", "2:a",
+         "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-r", str(FPS), "-c:a", "aac", "-t", str(d), out])
     return out
 
 
@@ -284,15 +320,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     os.makedirs(TMP, exist_ok=True)
     degradado_sup().save(f"{TMP}/velo.png")
-    capa_gancho().save(f"{TMP}/gancho.png")
-    nombres = [c for c in CLIPS if c[0] != "gancho"]
-    for i, (nombre, *_r) in enumerate(CLIPS):
-        if nombre != "gancho":
-            capa_nombre(nombre, i, len(nombres)).save(f"{TMP}/nombre{i:02d}.png")
     fondo_cierre().save(f"{TMP}/fondo_cierre.png")
-    capa_logo().save(f"{TMP}/logo.png")
-    capa_cierre_texto().save(f"{TMP}/cierre_texto.png")
-    capa_boton().save(f"{TMP}/boton.png")
     # línea de tiempo de la voz
     t, inicios = 0.0, []
     for nombre, toma, a, b in CLIPS:
