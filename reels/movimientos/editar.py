@@ -174,12 +174,12 @@ def palabra(txt, color=BLANCO, s=112):
 
 
 def capas_nombre(nombre, idx):
-    return [(palabra(nombre, VERDE, 120), 0.04)]
+    return [(palabra(nombre, BLANCO, 120), 0.04)]
 
 
 # gancho palabra por palabra, al ritmo de la voz (segundos dentro del clip)
-GANCHO = [("Movimientos", BLANCO, 0.21), ("del", BLANCO, 0.72), ("box", VERDE, 1.05),
-          ("¿Cuál", BLANCO, 1.73), ("es", BLANCO, 1.92), ("tu", BLANCO, 2.02), ("favorito?", VERDE, 2.12)]
+GANCHO = [("Movimientos", BLANCO, 0.21), ("del", BLANCO, 0.72), ("box", BLANCO, 1.05),
+          ("¿Cuál", BLANCO, 1.73), ("es", BLANCO, 1.92), ("tu", BLANCO, 2.02), ("favorito?", BLANCO, 2.12)]
 
 
 def capas_gancho():
@@ -326,7 +326,7 @@ def portada():
     im.alpha_composite(sombra)
     im.alpha_composite(marca_agua())
     # título dentro del área central que se ve en el perfil (recorte 3:4, y 240-1680), con la letra de los reels
-    for txt, col, y, sz in (("Movimientos", BLANCO, 1180, 150), ("del box", VERDE, 1350, 150), ("¿Cuál es tu favorito?", BLANCO, 1530, 62)):
+    for txt, col, y, sz in (("Movimientos", BLANCO, 1180, 150), ("del box", BLANCO, 1350, 150), ("¿Cuál es tu favorito?", BLANCO, 1530, 62)):
         f = font(FINTER, sz)
         sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         texto(ImageDraw.Draw(sh), (W / 2, y + 6), txt, f, (0, 0, 0, 160))
