@@ -14,11 +14,9 @@ function Subs({ t }: { t: number }) {
   if (!sub) return null;
   const k = clamp((t - sub.s) / 0.1);
   const lines = [sub.words.slice(0, sub.split), sub.words.slice(sub.split)].filter((l) => l.length);
-  const coach = sub.who === 'coach';
   return (
     <div style={{ position: 'absolute', left: 40, right: 40, top: 1385, display: 'flex', flexDirection: 'column', alignItems: 'center', opacity: k, transform: `scale(${0.94 + 0.06 * k})` }}>
-      <div style={{ fontFamily: TITLE, fontWeight: 900, fontSize: 34, letterSpacing: 3, color: coach ? C.bg : C.bg, background: coach ? C.lime : C.off, borderRadius: 14, padding: '4px 18px', marginBottom: -8, zIndex: 1 }}>{coach ? 'COACH' : 'DANI'}</div>
-      <div style={{ background: 'rgba(6,18,31,.85)', borderRadius: 26, padding: '20px 32px 14px', textAlign: 'center', border: `3px solid ${coach ? C.lime : C.off}` }}>
+      <div style={{ background: 'rgba(6,18,31,.85)', borderRadius: 26, padding: '18px 32px 16px', textAlign: 'center', border: '3px solid rgba(255,255,255,.18)' }}>
         {lines.map((l, i) => (
           <div key={i} style={{ fontFamily: BODY, fontWeight: 600, fontSize: 60, lineHeight: 1.2, color: C.off }}>
             {l.map((w, j) => (
