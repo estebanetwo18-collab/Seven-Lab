@@ -35,7 +35,6 @@ CLIPS = [
     ("gancho", "IMG_7444", 4.4, 7.3),
     ("Deadlift", "IMG_7451", 2.3, 4.9),
     ("Front squat", "IMG_7453", 4.4, 7.3),      # solo la sentadilla (el clean previo queda afuera)
-    ("Muscle clean", "IMG_7454", 2.35, 4.75),
     ("Power clean", "IMG_7442", 1.9, 4.4),
     ("Squat clean", "IMG_7445", 5.1, 7.9),
     ("Shoulder press", "IMG_7455", 3.3, 6.3),   # press estricto, arranca con la barra en los hombros
