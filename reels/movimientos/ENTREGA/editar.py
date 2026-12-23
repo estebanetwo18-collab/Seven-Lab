@@ -191,16 +191,8 @@ def capas_gancho():
         return im
     l1 = linea("Movimientos", 0, 150)
     l2 = linea("del box", 165, 150)
-    l3 = Image.new("RGBA", (W, ALTO_GANCHO), (0, 0, 0, 0))
-    d = ImageDraw.Draw(l3)
-    f2 = font(FINTER, 62)
-    t = "¿Cuál es tu favorito?"
-    bw = ancho(t, f2) + 90
-    y0 = 380
-    d.rounded_rectangle((W / 2 - bw / 2, y0, W / 2 + bw / 2, y0 + 110), 55, fill=(0, 0, 0, 150))
-    texto(d, (W / 2, y0 + 18), t, f2, BLANCO)
-    # entra al ritmo de la voz: "Movimientos" 0.2 s · "del box" 0.7 s · "¿Cuál es tu favorito?" 1.7 s
-    return [(l1, 0.20), (l2, 0.70), (l3, 1.70)]
+    # entra al ritmo de la voz: "Movimientos" 0.2 s · "del box" 0.7 s
+    return [(l1, 0.20), (l2, 0.70)]
 
 
 def marca_agua():
