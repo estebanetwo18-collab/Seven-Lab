@@ -1,4 +1,5 @@
-"""Reel navideño SevenLab: árbol humano sobre los cajones (estilo de la referencia).
+"""Reel navideño (audio: solo música, Jingle Bells sintetizado en musica.py)
+ SevenLab: árbol humano sobre los cajones (estilo de la referencia).
 1) el armado se acelera, 2) congela la foto final y se prenden luces en forma de árbol + estrella,
 3) "¡Feliz Navidad!", 4) cierre negro con el logo.  Uso: python3 editar.py"""
 import glob, math, os, random, shutil, subprocess
@@ -65,15 +66,26 @@ def texto_c(d, y, s, f, fill):
 
 
 def capa_texto():
-    im = Image.new("RGBA", (W, 420), (0, 0, 0, 0))
+    im = Image.new("RGBA", (W, 480), (0, 0, 0, 0))
     sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
     f1, f2 = font("Anton-Regular.ttf", 150), font("Anton-Regular.ttf", 190)
     for dd, col in ((ImageDraw.Draw(sh), (0, 0, 0, 190)), (ImageDraw.Draw(im), None)):
         off = 8 if col else 0
-        texto_c(dd, 10 + off, "¡FELIZ", f1, col or BLANCO)
-        texto_c(dd, 165 + off, "NAVIDAD!", f2, col or LIMA)
+        texto_c(dd, 70 + off, "¡FELIZ", f1, col or BLANCO)
+        texto_c(dd, 225 + off, "NAVIDAD!", f2, col or LIMA)
     out = Image.new("RGBA", im.size, (0, 0, 0, 0))
     out.alpha_composite(sh.filter(ImageFilter.GaussianBlur(12))); out.alpha_composite(im)
+    # gorro de Santa inclinado sobre la primera letra
+    b = ImageDraw.Draw(out).textbbox((0, 0), "¡FELIZ", font=f1); x0 = (W - (b[2] - b[0])) / 2 - b[0]
+    bf = ImageDraw.Draw(out).textbbox((0, 0), "¡", font=f1); xf = x0 + (bf[2] - bf[0]) + 8   # dónde empieza la F
+    tope = 70 + b[1]
+    gorro = Image.new("RGBA", (260, 220), (0, 0, 0, 0)); g = ImageDraw.Draw(gorro)
+    g.polygon([(30, 170), (120, 30), (175, 40), (230, 120), (215, 170)], fill=(214, 30, 40))
+    g.polygon([(120, 30), (175, 40), (232, 112), (205, 100)], fill=(170, 18, 30))
+    g.ellipse((205, 95, 255, 145), fill=(250, 250, 250))
+    g.rounded_rectangle((15, 150, 235, 200), 25, fill=(250, 250, 250))
+    gorro = gorro.rotate(18, expand=True, resample=Image.BICUBIC).resize((125, 115), Image.LANCZOS)
+    out.alpha_composite(gorro, (int(xf - 30), int(tope - 88)))
     return out
 
 
@@ -117,8 +129,25 @@ def cuadros_luces():
             s = 0.82 + 0.18 * kt
             tt = txt.resize((int(W * s), int(txt.height * s)), Image.LANCZOS)
             al = tt.split()[3].point(lambda v: int(v * min(1, kt))); tt.putalpha(al)
-            im.alpha_composite(tt, (int((W - tt.width) / 2), int(1430 + (txt.height - tt.height) / 2)))
+            im.alpha_composite(tt, (int((W - tt.width) / 2), int(1370 + (txt.height - tt.height) / 2)))
         im.save(f"{TMP}/luces/{fr:04d}.png")
+
+
+def frase(lineas, nombre):
+    f = ImageFont.truetype(f"{D}/marca/Inter-Bold.otf", 84)
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    for i, l in enumerate(lineas):
+        texto_c(ImageDraw.Draw(sh), 1440 + i * 100 + 6, l, f, (0, 0, 0, 200))
+        texto_c(ImageDraw.Draw(im), 1440 + i * 100, l, f, BLANCO)
+    out = Image.new("RGBA", (W, H), (0, 0, 0, 0)); out.alpha_composite(sh.filter(ImageFilter.GaussianBlur(10))); out.alpha_composite(im)
+    out.save(f"{TMP}/{nombre}.png")
+
+
+def marca_agua():
+    lg = logo(230); im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); x = (W - lg.width) // 2
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0)); sh.paste((0, 0, 0, 170), (x, 120), lg.split()[3])
+    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(8))); im.alpha_composite(lg, (x, 120))
+    im.save(f"{TMP}/marca.png")
 
 
 def logo(w):
@@ -128,22 +157,30 @@ def logo(w):
 
 def main():
     os.makedirs(OUT, exist_ok=True); os.makedirs(TMP, exist_ok=True)
-    cuadros_luces()
-    lg = logo(560); c = Image.new("RGBA", (W, H), (0, 0, 0, 0)); c.alpha_composite(lg, ((W - lg.width) // 2, (H - lg.height) // 2)); c.save(f"{TMP}/logo.png")
+    cuadros_luces(); marca_agua()
+    frase(["Así armamos nuestro", "árbol de Navidad"], "t1"); frase(["con toda la familia", "SevenLab"], "t2")
+    lg = logo(560); c = Image.new("RGBA", (W, H), (0, 0, 0, 0)); c.alpha_composite(lg, ((W - lg.width) // 2, (H - lg.height) // 2 - 60))
+    texto_c(ImageDraw.Draw(c), (H + lg.height) // 2 + 10, "FELICES FIESTAS", font("Montserrat-800-normal.ttf", 52), LIMA); c.save(f"{TMP}/logo.png")
     dur_a = (FOTO - INI) / VEL
     total = dur_a + HOLD + CIERRE
     # 1) armado acelerado
     run(["ffmpeg", "-v", "error", "-y", "-ss", str(INI), "-t", str(FOTO - INI), "-i", SRC,
-         "-vf", f"setpts=PTS/{VEL},scale={W}:{H}:flags=lanczos,{GRADO},fps={FPS}",
-         "-af", f"atempo={VEL},volume=0.55", "-c:v", "libx264", "-crf", "17", "-preset", "medium", "-c:a", "aac", "-ar", "48000", "-ac", "2", f"{TMP}/a.mp4"])
+         "-loop", "1", "-i", f"{TMP}/marca.png", "-loop", "1", "-i", f"{TMP}/t1.png", "-loop", "1", "-i", f"{TMP}/t2.png",
+         "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-filter_complex",
+         f"[0:v]setpts=PTS/{VEL},scale={W}:{H}:flags=lanczos,{GRADO},fps={FPS}[v0];"
+         "[2:v]format=rgba,fade=t=in:st=0.3:d=0.2:alpha=1,fade=t=out:st=4.6:d=0.2:alpha=1[t1];"
+         "[3:v]format=rgba,fade=t=in:st=7.6:d=0.2:alpha=1,fade=t=out:st=12.4:d=0.2:alpha=1[t2];"
+         "[v0][1:v]overlay=0:0:shortest=1[v1];[v1][t1]overlay=0:0:enable='between(t,0.3,4.8)'[v2];"
+         "[v2][t2]overlay=0:0:enable='between(t,7.6,12.6)',format=yuv420p[v]",
+         "-map", "[v]", "-map", "4:a", "-t", str(dur_a), "-c:v", "libx264", "-crf", "17", "-preset", "medium", "-c:a", "aac", f"{TMP}/a.mp4"])
     # 2) foto congelada + luces, con un zoom muy suave
     run(["ffmpeg", "-v", "error", "-y", "-ss", str(FOTO), "-i", SRC, "-frames:v", "1", "-vf", f"scale={W}:{H}:flags=lanczos,{GRADO}", f"{TMP}/foto.png"])
     run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-framerate", str(FPS), "-t", str(HOLD), "-i", f"{TMP}/foto.png",
          "-framerate", str(FPS), "-i", f"{TMP}/luces/%04d.png",
-         "-f", "lavfi", "-t", str(HOLD), "-i", "anullsrc=r=48000:cl=stereo",
+         "-f", "lavfi", "-t", str(HOLD), "-i", "anullsrc=r=48000:cl=stereo", "-loop", "1", "-i", f"{TMP}/marca.png",
          "-filter_complex",
          f"[0:v]scale=w='trunc({W}*(1+0.035*t/{HOLD})/2)*2':h=-2:eval=frame,crop={W}:{H},"
-         f"eq=brightness='-0.06*min(1,t/0.5)':eval=frame[b];[b][1:v]overlay=0:0:shortest=1,fps={FPS},format=yuv420p[v]",
+         f"eq=brightness='-0.06*min(1,t/0.5)':eval=frame[b];[b][1:v]overlay=0:0:shortest=1[b2];[b2][3:v]overlay=0:0:shortest=1,fps={FPS},format=yuv420p[v]",
          "-map", "[v]", "-map", "2:a", "-c:v", "libx264", "-crf", "17", "-preset", "medium", "-c:a", "aac", "-t", str(HOLD), f"{TMP}/b.mp4"])
     # 3) cierre negro con el logo
     run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-t", str(CIERRE), "-i", f"color=black:s={W}x{H}:r={FPS}",
@@ -154,20 +191,15 @@ def main():
     with open(f"{TMP}/lista.txt", "w") as fh:
         fh.writelines(f"file '{TMP}/{x}.mp4'\n" for x in "abc")
     run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", f"{TMP}/lista.txt", "-c", "copy", f"{TMP}/base.mp4"])
-    # campanitas cuando se prenden las luces y sale la estrella
-    t1 = dur_a + 0.15
-    camp = "+".join(f"sin(2*PI*{f}*t)*exp(-4*t)*{g}" for f, g in ((1568, .25), (2093, .2), (2637, .15), (3136, .1)))
-    run(["ffmpeg", "-v", "error", "-y", "-i", f"{TMP}/base.mp4", "-f", "lavfi", "-t", "2.5", "-i", f"aevalsrc='{camp}':s=48000",
-         "-filter_complex",
-         f"[1:a]aformat=channel_layouts=stereo,asplit=2[c1][c2];[c1]adelay={int(t1*1000)}|{int(t1*1000)}[d1];"
-         f"[c2]asetrate=48000*1.26,aresample=48000,adelay={int((dur_a+1.0)*1000)}|{int((dur_a+1.0)*1000)}[d2];"
-         f"[0:a]afade=t=out:st={dur_a-0.6}:d=0.6[amb];[amb][d1][d2]amix=inputs=3:normalize=0:duration=first,alimiter=limit=0.9[a]",
-         "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
+    # audio: SOLO música navideña (nada del audio original)
+    import sys; sys.path.insert(0, D); import musica
+    musica.generar(dur_a, total, f"{TMP}/musica.wav")
+    run(["ffmpeg", "-v", "error", "-y", "-i", f"{TMP}/base.mp4", "-i", f"{TMP}/musica.wav",
+         "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart",
          f"{OUT}/SevenLab_Navidad_Arbol.mp4"])
     # versión sin audio para poner la canción en Instagram/TikTok
     run(["ffmpeg", "-v", "error", "-y", "-i", f"{OUT}/SevenLab_Navidad_Arbol.mp4", "-c:v", "copy", "-an", f"{OUT}/SevenLab_Navidad_Arbol_SIN_AUDIO.mp4"])
-    shutil.copy(f"{TMP}/b.mp4", f"{TMP}/_hold.mp4")
-    shutil.copy(__file__, f"{OUT}/editar.py")
+    shutil.copy(__file__, f"{OUT}/editar.py"); shutil.copy(f"{D}/musica.py", f"{OUT}/musica.py")
     print(f"duración total: {total:.2f}s")
 
 
