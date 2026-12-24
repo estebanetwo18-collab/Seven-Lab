@@ -3,3 +3,4 @@ dist
 video/.stills
 .DS_Store
 *.log
+__pycache__/
