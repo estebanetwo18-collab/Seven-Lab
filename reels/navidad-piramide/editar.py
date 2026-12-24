@@ -3,6 +3,7 @@
 1) el armado se acelera, 2) congela la foto final y se prenden luces en forma de árbol + estrella,
 3) "¡Feliz Navidad!", 4) cierre negro con el logo.  Uso: python3 editar.py"""
 import glob, math, os, random, shutil, subprocess
+import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 D = os.path.dirname(os.path.abspath(__file__))
@@ -16,7 +17,7 @@ HOLD, CIERRE = 4.0, 2.0
 GRADO = "eq=contrast=1.06:saturation=1.12:gamma=0.98,unsharp=5:5:0.4"
 LIMA, BLANCO = (138, 210, 84), (255, 255, 255)
 K = W / 720                    # escala del original (720x1280) a 1080x1920
-APEX, BASE_I, BASE_D = (367 * K, 405 * K), (40 * K, 895 * K), (700 * K, 895 * K)
+APEX, BASE_I, BASE_D = (367 * K, 405 * K), (-10 * K, 905 * K), (745 * K, 905 * K)
 
 
 def run(c):
@@ -42,11 +43,11 @@ def bombillos():
     def lado(a, b, n):
         for i in range(n):
             u = i / (n - 1); pts.append((a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, u))
-    lado(APEX, BASE_I, 36); lado(APEX, BASE_D, 36)
+    lado(APEX, BASE_I, 44); lado(APEX, BASE_D, 44)
     for k, v in enumerate((0.34, 0.62, 0.88)):           # guirnaldas
         y = APEX[1] + (BASE_I[1] - APEX[1]) * v
         xa = APEX[0] + (BASE_I[0] - APEX[0]) * v; xb = APEX[0] + (BASE_D[0] - APEX[0]) * v
-        n = int(14 + 20 * v)
+        n = int(18 + 26 * v)
         for i in range(1, n):
             u = i / n; pts.append((xa + (xb - xa) * u, y + math.sin(u * math.pi) * (40 + 30 * v), v))
     cols = [(255, 214, 120), (255, 190, 90), (255, 236, 180), (255, 120, 90), (150, 230, 110)]
@@ -65,6 +66,33 @@ def texto_c(d, y, s, f, fill):
     b = d.textbbox((0, 0), s, font=f); d.text(((W - (b[2] - b[0])) / 2 - b[0], y), s, font=f, fill=fill)
 
 
+def gorro_santa(ancho):
+    S = 4; w, h = 300 * S, 280 * S
+    g = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(g)
+    def curva(p0, p1, p2, n=30):
+        return [((1-t)**2*p0[0] + 2*(1-t)*t*p1[0] + t*t*p2[0], (1-t)**2*p0[1] + 2*(1-t)*t*p1[1] + t*t*p2[1]) for t in (i/n for i in range(n+1))]
+    X = lambda pts: [(x*S, y*S) for x, y in pts]
+    cuerpo = curva((40, 200), (70, 60), (170, 40)) + curva((170, 40), (245, 45), (262, 150)) + curva((262, 150), (225, 110), (200, 120)) + curva((200, 120), (215, 170), (240, 205))
+    d.polygon(X(cuerpo), fill=(205, 22, 35))
+    sombra = curva((170, 40), (245, 45), (262, 150)) + curva((262, 150), (230, 105), (196, 92)) + curva((196, 92), (190, 60), (170, 40))
+    d.polygon(X(sombra), fill=(150, 10, 25))
+    brillo = curva((70, 170), (85, 90), (150, 58)) + curva((150, 58), (110, 90), (95, 175))
+    d.polygon(X(brillo), fill=(232, 60, 66))
+    for i in range(12):                                   # piel blanca esponjosa
+        x = 30 + i * 19; d.ellipse(((x - 22) * S, 182 * S, (x + 22) * S, 238 * S), fill=(247, 247, 247))
+    d.rounded_rectangle((22 * S, 192 * S, 262 * S, 230 * S), 19 * S, fill=(252, 252, 252))
+    for i in range(12):
+        x = 30 + i * 19; d.ellipse(((x - 9) * S, 214 * S, (x + 9) * S, 232 * S), fill=(228, 228, 232))
+    d.ellipse((232 * S, 128 * S, 292 * S, 188 * S), fill=(236, 236, 240))   # pompón
+    d.ellipse((238 * S, 130 * S, 286 * S, 176 * S), fill=(255, 255, 255))
+    g = g.rotate(-14, expand=True, resample=Image.BICUBIC)
+    g = g.resize((ancho, round(g.height * ancho / g.width)), Image.LANCZOS)
+    sh = Image.new("RGBA", g.size, (0, 0, 0, 0)); sh.putalpha(g.split()[3].point(lambda v: int(v * .55)))
+    out = Image.new("RGBA", (g.width + 10, g.height + 10), (0, 0, 0, 0))
+    out.alpha_composite(sh.filter(ImageFilter.GaussianBlur(5)), (5, 8)); out.alpha_composite(g, (0, 0))
+    return out
+
+
 def capa_texto():
     im = Image.new("RGBA", (W, 480), (0, 0, 0, 0))
     sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
@@ -75,23 +103,19 @@ def capa_texto():
         texto_c(dd, 225 + off, "NAVIDAD!", f2, col or LIMA)
     out = Image.new("RGBA", im.size, (0, 0, 0, 0))
     out.alpha_composite(sh.filter(ImageFilter.GaussianBlur(12))); out.alpha_composite(im)
-    # gorro de Santa inclinado sobre la primera letra
+    # gorro de Santa sobre la F
     b = ImageDraw.Draw(out).textbbox((0, 0), "¡FELIZ", font=f1); x0 = (W - (b[2] - b[0])) / 2 - b[0]
-    bf = ImageDraw.Draw(out).textbbox((0, 0), "¡", font=f1); xf = x0 + (bf[2] - bf[0]) + 8   # dónde empieza la F
+    bf = ImageDraw.Draw(out).textbbox((0, 0), "¡", font=f1); xf = x0 + (bf[2] - bf[0]) + 8
     tope = 70 + b[1]
-    gorro = Image.new("RGBA", (260, 220), (0, 0, 0, 0)); g = ImageDraw.Draw(gorro)
-    g.polygon([(30, 170), (120, 30), (175, 40), (230, 120), (215, 170)], fill=(214, 30, 40))
-    g.polygon([(120, 30), (175, 40), (232, 112), (205, 100)], fill=(170, 18, 30))
-    g.ellipse((205, 95, 255, 145), fill=(250, 250, 250))
-    g.rounded_rectangle((15, 150, 235, 200), 25, fill=(250, 250, 250))
-    gorro = gorro.rotate(18, expand=True, resample=Image.BICUBIC).resize((125, 115), Image.LANCZOS)
-    out.alpha_composite(gorro, (int(xf - 30), int(tope - 88)))
+    out.alpha_composite(gorro_santa(150), (int(xf - 22), int(tope - 92)))
     return out
 
 
 def cuadros_luces():
     os.makedirs(f"{TMP}/luces", exist_ok=True)
     bs, txt = bombillos(), capa_texto()
+    # máscara de las personas (hecha una vez con segmentación): las luces quedan DETRÁS de la gente
+    libre = Image.open(f"{D}/marca/mascara_personas.png").convert("L").point(lambda v: 255 - v)
     n = int(HOLD * FPS)
     for fr in range(n):
         t = fr / FPS
@@ -118,8 +142,11 @@ def cuadros_luces():
             m = Image.new("L", (W, H), int(70 * kf)); ImageDraw.Draw(m).polygon([APEX, BASE_D, BASE_I], fill=0)
             dark = Image.new("RGBA", (W, H), (10, 5, 0, 255)); dark.putalpha(m.filter(ImageFilter.GaussianBlur(60))); im.alpha_composite(dark)
             wm = Image.new("L", (W, H), 0); ImageDraw.Draw(wm).polygon([APEX, BASE_D, BASE_I], fill=int(38 * kf))
-            warm = Image.new("RGBA", (W, H), (255, 170, 60, 255)); warm.putalpha(wm.filter(ImageFilter.GaussianBlur(50))); im.alpha_composite(warm)
-        im.alpha_composite(glow.filter(ImageFilter.GaussianBlur(14))); im.alpha_composite(core)
+            warm = Image.new("RGBA", (W, H), (255, 170, 60, 255)); wm = wm.filter(ImageFilter.GaussianBlur(50)); wm = Image.fromarray((np.asarray(wm, dtype=np.uint16) * np.asarray(libre) // 255).astype(np.uint8)); warm.putalpha(wm); im.alpha_composite(warm)
+        luz = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        luz.alpha_composite(glow.filter(ImageFilter.GaussianBlur(14))); luz.alpha_composite(core)
+        a = luz.split()[3]; luz.putalpha(Image.fromarray((np.asarray(a, dtype=np.uint16) * np.asarray(libre) // 255).astype(np.uint8)))
+        im.alpha_composite(luz)
         # destello cuando sale la estrella
         fl = max(0, 1 - abs(t - 1.15) / 0.18)
         if fl > 0: im.alpha_composite(Image.new("RGBA", (W, H), (255, 245, 220, int(90 * fl))))
@@ -173,14 +200,13 @@ def main():
          "[v0][1:v]overlay=0:0:shortest=1[v1];[v1][t1]overlay=0:0:enable='between(t,0.3,4.8)'[v2];"
          "[v2][t2]overlay=0:0:enable='between(t,7.6,12.6)',format=yuv420p[v]",
          "-map", "[v]", "-map", "4:a", "-t", str(dur_a), "-c:v", "libx264", "-crf", "17", "-preset", "medium", "-c:a", "aac", f"{TMP}/a.mp4"])
-    # 2) foto congelada + luces, con un zoom muy suave
+    # 2) foto congelada + luces (sin zoom, para que las luces calcen detrás de cada persona)
     run(["ffmpeg", "-v", "error", "-y", "-ss", str(FOTO), "-i", SRC, "-frames:v", "1", "-vf", f"scale={W}:{H}:flags=lanczos,{GRADO}", f"{TMP}/foto.png"])
     run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-framerate", str(FPS), "-t", str(HOLD), "-i", f"{TMP}/foto.png",
          "-framerate", str(FPS), "-i", f"{TMP}/luces/%04d.png",
          "-f", "lavfi", "-t", str(HOLD), "-i", "anullsrc=r=48000:cl=stereo", "-loop", "1", "-i", f"{TMP}/marca.png",
          "-filter_complex",
-         f"[0:v]scale=w='trunc({W}*(1+0.035*t/{HOLD})/2)*2':h=-2:eval=frame,crop={W}:{H},"
-         f"eq=brightness='-0.06*min(1,t/0.5)':eval=frame[b];[b][1:v]overlay=0:0:shortest=1[b2];[b2][3:v]overlay=0:0:shortest=1,fps={FPS},format=yuv420p[v]",
+         f"[0:v]eq=brightness='-0.06*min(1,t/0.5)':eval=frame[b];[b][1:v]overlay=0:0:shortest=1[b2];[b2][3:v]overlay=0:0:shortest=1,fps={FPS},format=yuv420p[v]",
          "-map", "[v]", "-map", "2:a", "-c:v", "libx264", "-crf", "17", "-preset", "medium", "-c:a", "aac", "-t", str(HOLD), f"{TMP}/b.mp4"])
     # 3) cierre negro con el logo
     run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-t", str(CIERRE), "-i", f"color=black:s={W}x{H}:r={FPS}",
