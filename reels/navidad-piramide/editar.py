@@ -1,4 +1,4 @@
-"""Reel navideño (audio: solo música, Jingle Bells sintetizado en musica.py)
+"""Reel navideño (audio: solo música, "Christmas Rap" de Kevin MacLeod, CC BY 4.0)
  SevenLab: árbol humano sobre los cajones (estilo de la referencia).
 1) el armado se acelera, 2) congela la foto final y se prenden luces en forma de árbol + estrella,
 3) "¡Feliz Navidad!", 4) cierre negro con el logo.  Uso: python3 editar.py"""
@@ -8,6 +8,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 D = os.path.dirname(os.path.abspath(__file__))
 ORIG = os.environ.get("ORIG", "/root/.claude/uploads/38331336-8526-510c-a9bf-830381f0b460")
+MUSICA = f"{D}/musica/Christmas_Rap.mp3"   # https://incompetech.com (descargar "Christmas Rap")
 SRC = sorted(glob.glob(f"{ORIG}/*WhatsApp_Video_2026-12-23_at_12.41.50*"))[0]
 TMP, OUT = f"{D}/trabajo", f"{D}/ENTREGA"
 W, H, FPS = 1080, 1920, 30
@@ -217,15 +218,17 @@ def main():
     with open(f"{TMP}/lista.txt", "w") as fh:
         fh.writelines(f"file '{TMP}/{x}.mp4'\n" for x in "abc")
     run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", f"{TMP}/lista.txt", "-c", "copy", f"{TMP}/base.mp4"])
-    # audio: SOLO música navideña (nada del audio original)
-    import sys; sys.path.insert(0, D); import musica
-    musica.generar(dur_a, total, f"{TMP}/musica.wav")
-    run(["ffmpeg", "-v", "error", "-y", "-i", f"{TMP}/base.mp4", "-i", f"{TMP}/musica.wav",
-         "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart",
+    # audio: SOLO música (nada del audio original).
+    # "Christmas Rap" de Kevin MacLeod (incompetech.com), licencia CC BY 4.0 -> poner el crédito en el copy.
+    # El cambio fuerte de la canción (51.39 s) cae justo cuando se prenden las luces.
+    golpe = 51.39; ini = golpe - dur_a
+    run(["ffmpeg", "-v", "error", "-y", "-i", f"{TMP}/base.mp4", "-ss", f"{ini:.3f}", "-t", f"{total:.3f}", "-i", MUSICA,
+         "-filter_complex", f"[1:a]afade=t=in:d=0.25,afade=t=out:st={total-1.6:.2f}:d=1.6,loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000[a]",
+         "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart",
          f"{OUT}/SevenLab_Navidad_Arbol.mp4"])
     # versión sin audio para poner la canción en Instagram/TikTok
     run(["ffmpeg", "-v", "error", "-y", "-i", f"{OUT}/SevenLab_Navidad_Arbol.mp4", "-c:v", "copy", "-an", f"{OUT}/SevenLab_Navidad_Arbol_SIN_AUDIO.mp4"])
-    shutil.copy(__file__, f"{OUT}/editar.py"); shutil.copy(f"{D}/musica.py", f"{OUT}/musica.py")
+    shutil.copy(__file__, f"{OUT}/editar.py")
     print(f"duración total: {total:.2f}s")
 
 
