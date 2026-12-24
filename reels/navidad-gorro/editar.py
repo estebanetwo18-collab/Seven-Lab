@@ -1,6 +1,6 @@
 """Reel navideño SevenLab: "¿Quién alcanza el gorro?" — cada persona salta y le cae el gorro de Santa.
 Un corte por persona al ritmo de la música, cierre congelado con "¡Feliz Navidad!" y logo.
-Audio: solo música, "Christmas Rap" de Kevin MacLeod (incompetech.com), CC BY 4.0 -> crédito en el copy.
+Audio: solo música, "Nouvelle Noel" de Kevin MacLeod (incompetech.com), CC BY 4.0 -> crédito en el copy.
 Uso: python3 editar.py"""
 import glob, os, shutil, subprocess, sys
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -11,18 +11,18 @@ import editar as arbol                     # reutiliza el texto "¡FELIZ NAVIDAD
 
 ORIG = os.environ.get("ORIG", "/root/.claude/uploads/38331336-8526-510c-a9bf-830381f0b460")
 SRC = sorted(glob.glob(f"{ORIG}/*WhatsApp_Video_2026-12-23_at_12.41.50_1*"))[0]
-MUSICA = f"{D}/musica/Christmas_Rap.mp3"
+MUSICA = f"{D}/musica/Nouvelle_Noel.mp3"
 TMP, OUT = f"{D}/trabajo", f"{D}/ENTREGA"
 W, H, FPS = 1080, 1920, 30
-B = 60 / 89.10                              # un tiempo de la canción
-GOLPE = 51.39                               # cambio fuerte de la canción -> cae en el "¡Feliz Navidad!"
+B = 0.44118                                  # un tiempo de la canción
+GOLPE = 22.29                               # cambio fuerte de la canción -> cae en el "¡Feliz Navidad!"
 GRADO = ("eq=contrast=1.14:saturation=1.28:gamma=0.94:brightness=-0.015,"
          "curves=master='0/0 0.25/0.2 0.7/0.74 1/0.93',colorbalance=rm=0.03:bm=-0.03,unsharp=5:5:0.5")
 # momentos en que a cada persona le cae el gorro (segundos del original)
 SALTOS = [1.53, 4.93, 8.20, 11.87, 15.27, 19.07, 22.60, 25.40, 29.73]
 # (inicio, tiempos de música): primero con más entrada, luego 2 tiempos por persona, el de verde con su carrerita, y el último
-CORTES = ([(SALTOS[0] + 0.85 - 3 * B, 3)] + [(p - 0.5, 2) for p in SALTOS[1:]]
-          + [(35.43, 5), (38.90, 3)])
+CORTES = ([(SALTOS[0] + 0.85 - 6 * B, 6)] + [(p - 0.5, 3) for p in SALTOS[1:]]
+          + [(35.43, 8), (38.90, 4)])
 HOLD, CIERRE = 4.0, 2.0
 BLANCO, LIMA = (255, 255, 255), (138, 210, 84)
 
@@ -60,8 +60,7 @@ def main():
         d = nb * B
         out = f"{TMP}/s{i:02d}.mp4"
         txt = ""
-        if i == 0: txt = "t1"
-        if i in (4, 5): txt = "t2"
+        # sin textos durante los saltos: solo el "¡Feliz Navidad!" del final
         ins = ["-ss", f"{a:.3f}", "-t", f"{d:.3f}", "-i", SRC, "-loop", "1", "-i", f"{TMP}/marca.png"]
         fc = (f"[0:v]scale={W}:{H}:flags=lanczos,{GRADO},fps={FPS},"
               f"scale=w='trunc({W}*(1+0.08*pow(max(0,1-t/0.2),2))/2)*2':h=-2:eval=frame,crop={W}:{H}[v0];"
